@@ -1,5 +1,6 @@
-import * as React from "react"
+"use client"
 
+import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const Label = React.forwardRef<HTMLLabelElement, React.ComponentProps<"label">>(
@@ -7,7 +8,7 @@ const Label = React.forwardRef<HTMLLabelElement, React.ComponentProps<"label">>(
     <label
       ref={ref}
       className={cn(
-        "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        "block font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] mb-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className
       )}
       {...props}

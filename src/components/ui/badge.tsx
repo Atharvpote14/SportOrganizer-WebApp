@@ -1,38 +1,27 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+"use client"
 
 import { cn } from "@/lib/utils"
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground",
-        success: "border-transparent bg-success-light text-success hover:bg-success-light/80",
-        warning: "border-transparent bg-warning-light text-warning hover:bg-warning-light/80",
-        information: "border-transparent bg-information-light text-information hover:bg-information-light/80",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "success" | "waiting" | "blocked" | "info"
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: BadgeVariant
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+const badgeVariants: Record<BadgeVariant, string> = {
+  default: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold transition-colors",
+  secondary: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bgsunk)] hover:text-[var(--text-primary)]",
+  destructive: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--blocked)] hover:bg-[var(--blocked-soft)]",
+  outline: "inline-flex items-center rounded-[var(--radius-pill)] border-2 border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--ready)] hover:text-[var(--ready)]",
+  success: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--ready-text)]",
+  waiting: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--waiting-text)]",
+  blocked: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--blocked-text)]",
+  info: "inline-flex items-center rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold text-[var(--info-text)]",
+}
+
+function Badge({ className, variant = "default", ...props }: BadgeProps) {
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <div className={cn(badgeVariants[variant], className)} {...props} />
   )
 }
 
