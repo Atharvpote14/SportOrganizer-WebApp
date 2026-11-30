@@ -1,8 +1,8 @@
-# Sport Organizer Web App — Database Schema
+# TEVRA (formerly Sport Organizer) Web App — Database Schema
 
 ## 1. Document Information
 
-- **Project:** Sport Organizer
+- **Project:** TEVRA
 - **Document:** Database Schema Specification
 - **Version:** 1.0
 - **Database:** Supabase PostgreSQL

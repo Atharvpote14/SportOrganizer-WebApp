@@ -1,8 +1,8 @@
-# API and Backend Architecture — Sport Organizer
+# API and Backend Architecture — TEVRA (formerly Sport Organizer)
 
 ## 1. Purpose
 
-This document defines the backend architecture, API conventions, database access patterns, request validation, and business logic for the Sport Organizer Web App.
+This document defines the backend architecture, API conventions, database access patterns, request validation, and business logic for the TEVRA (formerly Sport Organizer) Web App.
 
 The backend must provide secure, reliable operations for:
 
@@ -129,7 +129,7 @@ Use the simplest suitable backend interface.
 
 ### Server Actions
 
-Use Server Actions for application mutations initiated by the Sport Organizer interface, such as:
+Use Server Actions for application mutations initiated by the TEVRA interface, such as:
 
 - Creating a team.
 - Updating a profile.

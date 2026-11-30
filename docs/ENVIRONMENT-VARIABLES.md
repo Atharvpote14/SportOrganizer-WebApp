@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document defines the environment variables required to configure, run, test, and deploy the Sport Organizer Web App.
+This document defines the environment variables required to configure, run, test, and deploy the TEVRA (formerly Sport Organizer) Web App.
 
 The application uses:
 

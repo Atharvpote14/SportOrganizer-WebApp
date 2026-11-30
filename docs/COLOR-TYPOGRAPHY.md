@@ -1,8 +1,8 @@
-# Color and Typography Guidelines — Sport Organizer
+# Color and Typography Guidelines — TEVRA (formerly Sport Organizer)
 
 ## 1. Purpose
 
-This document establishes the visual foundation for the Sport Organizer Web App.
+This document establishes the visual foundation for the TEVRA (formerly Sport Organizer) Web App.
 
 It defines:
 
@@ -19,7 +19,7 @@ All pages and components must follow these guidelines instead of introducing arb
 
 ## 2. Design Direction
 
-Sport Organizer should have a modern, energetic, professional sports SaaS appearance.
+TEVRA should have a modern, energetic, professional sports SaaS appearance.
 
 The visual identity combines:
 

@@ -19,7 +19,7 @@ const initialMessages: ChatMessage[] = [
   {
     id: "1",
     role: "assistant",
-    content: "Hi! I'm your Sport Organizer assistant. How can I help you today?",
+    content: "Hi! I'm your TEVRA assistant. How can I help you today?",
     timestamp: new Date(),
   },
 ]
@@ -105,13 +105,13 @@ export function Chatbot() {
       return "Standings are automatically calculated based on match results. Points are awarded for wins/draws, and tiebreakers include goal difference and head-to-head records."
     }
     if (input.includes("support") || input.includes("help") || input.includes("contact")) {
-      return "For support, visit our Help Center or use the Contact Us form in the footer. You can also email support@sportorganizer.com"
+      return "For support, visit our Help Center or use the Contact Us form in the footer. You can also email support@tevra.com"
     }
     if (input.includes("hello") || input.includes("hi") || input.includes("hey")) {
       return "Hello! How can I assist you with your tournament management today?"
     }
 
-    return "I'm here to help with Sport Organizer! You can ask me about tournaments, teams, matches, standings, or general platform questions."
+    return "I'm here to help with TEVRA! You can ask me about tournaments, teams, matches, standings, or general platform questions."
   }
 
   const handleQuickReply = (reply: string) => {
@@ -153,7 +153,7 @@ export function Chatbot() {
                   </div>
                   <div>
                     <CardTitle className="text-sm font-semibold text-primary-foreground">
-                      Sport Organizer Assistant
+                      TEVRA Assistant
                     </CardTitle>
                     <p className="text-xs text-primary-foreground/80">Online • Typically replies in seconds</p>
                   </div>

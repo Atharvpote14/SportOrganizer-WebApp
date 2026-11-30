@@ -437,7 +437,7 @@ export default function Home() {
                 <span className="text-gradient">Every role.</span>
               </h1>
               <p className="body-lg mb-10 max-w-xl mx-auto lg:mx-0 animate-fade-in stagger-3 text-[var(--text-secondary)]">
-                PitchPeople brings registrars, coaches, guardians, analysts, and referees together in one precision-built platform. Switch lenses instantly. See what matters.
+                TEVRA brings registrars, coaches, guardians, analysts, and referees together in one precision-built platform. Switch lenses instantly. See what matters.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start animate-fade-in stagger-4">
                 <Button size="lg" className="w-full sm:w-auto px-8 py-4 text-lg" asChild>
@@ -763,10 +763,10 @@ export default function Home() {
           <div className="max-w-3xl mx-auto text-center rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--border)] p-8 sm:p-12 lg:p-16">
             <div className="mb-6 inline-flex items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--ready-10)] px-4 py-2 text-sm font-medium text-[var(--ready)]">
               <Shield className="w-5 h-5" aria-hidden="true" />
-              Trusted by 10,000+ organizers
+              Trusted by 10,000+ organizers on TEVRA
             </div>
             <h2 id="cta-heading" className="heading-2 mb-4">Ready to get in the game?</h2>
-            <p className="body-lg mb-8 max-w-xl mx-auto text-[var(--text-secondary)]">Join PitchPeople today — free for teams and organizers.</p>
+            <p className="body-lg mb-8 max-w-xl mx-auto text-[var(--text-secondary)]">Join TEVRA today — free for teams and organizers.</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button size="lg" className="w-full sm:w-auto px-8 py-4 text-lg" asChild>
                 <Link href="/signup">Create Account</Link>

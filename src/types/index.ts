@@ -1,4 +1,4 @@
-// Domain Types for Sport Organizer
+// Domain Types for TEVRA
 
 export type TournamentStatus =
   | "draft"

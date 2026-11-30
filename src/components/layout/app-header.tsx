@@ -36,15 +36,11 @@ export function AppHeader() {
       role="banner"
     >
       <div className="container flex items-center justify-between h-full">
-        {/* Left: Logo - SVG square with rounded corners and center circle */}
-        <Link href="/" className="flex items-center gap-3" aria-label="PitchPeople Home">
-          <svg className="w-10 h-10" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <rect width="40" height="40" rx="8" fill="var(--ready)" />
-            <circle cx="20" cy="20" r="10" stroke="white" strokeWidth="2" fill="none" />
-            <circle cx="20" cy="20" r="3" fill="white" />
-          </svg>
+        {/* Left: Logo */}
+        <Link href="/" className="flex items-center gap-3" aria-label="TEVRA Home">
+          <img src="/logo.png" alt="TEVRA Logo" className="w-10 h-10 object-contain" />
           <span className="font-heading font-black text-xl tracking-tight text-white hidden sm:inline">
-            PitchPeople
+            TEVRA
           </span>
         </Link>
 

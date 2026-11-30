@@ -15,21 +15,17 @@ export default function SignupPage() {
     <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-16 bg-[var(--rail)]">
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
-          <Link href="/" className="inline-flex items-center gap-3 mb-6" aria-label="PitchPeople Home">
-            <svg className="w-12 h-12" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-              <rect width="40" height="40" rx="8" fill="var(--ready)" />
-              <circle cx="20" cy="20" r="10" stroke="white" strokeWidth="2" fill="none" />
-              <circle cx="20" cy="20" r="3" fill="white" />
-            </svg>
+          <Link href="/" className="inline-flex items-center gap-3 mb-6" aria-label="TEVRA Home">
+            <img src="/logo.png" alt="TEVRA Logo" className="w-12 h-12 object-contain" />
           </Link>
           <h1 className="heading-4 mb-2 text-white">Create your account</h1>
-          <p className="body-sm text-[var(--text-muted)]">Join PitchPeople and start managing tournaments</p>
+          <p className="body-sm text-[var(--text-muted)]">Join TEVRA and start managing tournaments</p>
         </div>
 
         <Card>
           <CardHeader className="space-y-1">
             <CardTitle className="text-xl">Create Account</CardTitle>
-            <CardDescription>Sign up to get started with PitchPeople</CardDescription>
+            <CardDescription>Sign up to get started with TEVRA</CardDescription>
           </CardHeader>
           <CardContent>
             <form className="space-y-5">

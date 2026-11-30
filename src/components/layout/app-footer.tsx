@@ -9,14 +9,10 @@ export function AppFooter() {
       <div className="container py-12 lg:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-3 mb-6" aria-label="PitchPeople Home">
-              <svg className="w-10 h-10" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                <rect width="40" height="40" rx="8" fill="var(--ready)" />
-                <circle cx="20" cy="20" r="10" stroke="white" strokeWidth="2" fill="none" />
-                <circle cx="20" cy="20" r="3" fill="white" />
-              </svg>
+            <Link href="/" className="flex items-center gap-3 mb-6" aria-label="TEVRA Home">
+              <img src="/logo.png" alt="TEVRA Logo" className="w-10 h-10 object-contain" />
               <span className="font-heading font-black text-xl tracking-tight text-white">
-                PitchPeople
+                TEVRA
               </span>
             </Link>
             <p className="body-sm max-w-xs text-[var(--text-muted)]">
@@ -60,7 +56,7 @@ export function AppFooter() {
         
         <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
           <p className="caption text-center sm:text-left text-[var(--text-muted)]">
-            &copy; {new Date().getFullYear()} PitchPeople. All rights reserved.
+            &copy; {new Date().getFullYear()} TEVRA. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6 text-[var(--text-muted)]">

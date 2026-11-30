@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document defines the development sequence for the Sport Organizer Web App.
+This document defines the development sequence for the TEVRA (formerly Sport Organizer) Web App.
 
 The roadmap converts the project requirements, architecture, database design, security rules, and UI/UX guidelines into an actionable implementation plan.
 
@@ -662,7 +662,7 @@ Follow `15-DEPLOYMENT-GUIDE.md` and `16-ENVIRONMENT-VARIABLES.md`.
 - [ ] Secrets are not exposed.
 - [ ] Recovery and rollback procedures are documented.
 
-**Milestone:** Sport Organizer is deployed and verified.
+**Milestone:** TEVRA is deployed and verified.
 
 ---
 
@@ -783,7 +783,7 @@ At the end of each phase, provide:
 
 ## 21. Definition of Done for the Project
 
-Sport Organizer's MVP is complete when:
+TEVRA's MVP is complete when:
 
 1. Users can securely authenticate.
 2. Users can create and manage teams within their permissions.

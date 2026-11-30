@@ -1,8 +1,8 @@
-# Sport Organizer Web App — Authentication and Authorization
+# TEVRA (formerly Sport Organizer) Web App — Authentication and Authorization
 
 ## 1. Document Information
 
-- **Project:** Sport Organizer
+- **Project:** TEVRA
 - **Document:** Authentication and Authorization Specification
 - **Version:** 1.0
 - **Authentication Provider:** Supabase Auth
@@ -14,7 +14,7 @@
 
 ## 2. Purpose
 
-This document defines how users authenticate, how sessions are maintained, and how permissions are enforced throughout Sport Organizer.
+This document defines how users authenticate, how sessions are maintained, and how permissions are enforced throughout TEVRA.
 
 The system must ensure that:
 - Users can securely access their accounts.

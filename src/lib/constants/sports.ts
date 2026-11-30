@@ -1,4 +1,4 @@
-// Supported sports for Sport Organizer
+// Supported sports for TEVRA
 export const SPORTS = [
   { id: 'football', name: 'Football', icon: '⚽' },
   { id: 'basketball', name: 'Basketball', icon: '🏀' },

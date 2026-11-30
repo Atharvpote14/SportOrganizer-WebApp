@@ -1,8 +1,8 @@
-# Security Rules — Sport Organizer
+# Security Rules — TEVRA (formerly Sport Organizer)
 
 ## 1. Purpose
 
-This document defines mandatory security requirements for the Sport Organizer Web App.
+This document defines mandatory security requirements for the TEVRA (formerly Sport Organizer) Web App.
 
 The goal is to protect:
 

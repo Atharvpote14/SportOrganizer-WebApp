@@ -137,13 +137,11 @@ export function AppSidebar() {
         aria-label="Main navigation"
       >
         <div className="flex h-14 items-center justify-between px-4 border-b border-[var(--border)]">
-          <Link href="/dashboard" className="flex items-center gap-2" aria-label="PitchPeople Dashboard">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ready)] text-[var(--ready-text)]">
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-            </span>
+          <Link href="/dashboard" className="flex items-center gap-2" aria-label="TEVRA Dashboard">
+            <img src="/logo.png" alt="TEVRA Logo" className="h-8 w-8 object-contain" />
             {!isCollapsed && (
               <span className="text-base font-bold tracking-tight text-white">
-                PitchPeople
+                TEVRA
               </span>
             )}
           </Link>
@@ -169,7 +167,7 @@ export function AppSidebar() {
         {!isCollapsed && (
           <div className="border-t p-4 border-[var(--border)]">
             <div className="text-xs text-center text-[var(--text-muted)]">
-              PitchPeople v1.0.0
+              TEVRA v1.0.0
             </div>
           </div>
         )}

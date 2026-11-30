@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document is the master instruction file for any AI coding agent working on the Sport Organizer Web App.
+This document is the master instruction file for any AI coding agent working on the TEVRA (formerly Sport Organizer) Web App.
 
 The agent must use this document together with the other Markdown files in the `docs/` directory.
 
@@ -14,7 +14,7 @@ The goal is to build a complete, maintainable, secure, and production-ready spor
 
 ## 2. Project Overview
 
-Sport Organizer is a web-based sports tournament management platform that helps players, team captains, tournament organizers, and administrators manage sports competitions.
+TEVRA (formerly Sport Organizer) is a web-based sports tournament management platform that helps players, team captains, tournament organizers, and administrators manage sports competitions.
 
 ### Core capabilities
 
@@ -693,7 +693,7 @@ A task is complete only when:
 
 ## 20. Final Master Instruction
 
-Build Sport Organizer as a real, integrated application—not merely a visual prototype.
+Build TEVRA (formerly Sport Organizer) as a real, integrated application—not merely a visual prototype.
 
 Follow all project documents, implement the roadmap in dependency order, protect user data, maintain database integrity, and verify every important change.
 
@@ -701,6 +701,6 @@ Work incrementally. Inspect before editing. Reuse existing code. Test before cla
 
 When the user requests a feature, focus on that feature and its necessary dependencies. Do not rebuild unrelated modules or introduce unnecessary architectural changes.
 
-**The final objective is a polished, secure, responsive, maintainable, and deployable Sport Organizer Web App with reliable tournament, team, match, and results management.**
+**The final objective is a polished, secure, responsive, maintainable, and deployable TEVRA (formerly Sport Organizer) Web App with reliable tournament, team, match, and results management.**
 
 **End of AI Coding Instructions.**

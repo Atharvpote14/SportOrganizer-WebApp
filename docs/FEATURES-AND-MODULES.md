@@ -1,10 +1,10 @@
-# Features and Modules — Sport Organizer
+# Features and Modules — TEVRA (formerly Sport Organizer)
 
 ## 1. Purpose
 
-This document defines the functional modules of the Sport Organizer Web App and explains how they work together.
+This document defines the functional modules of the TEVRA (formerly Sport Organizer) Web App and explains how they work together.
 
-Sport Organizer is a sports tournament management platform that allows users to discover tournaments, create teams, register for competitions, manage match schedules, publish results, and view standings.
+TEVRA is a sports tournament management platform that allows users to discover tournaments, create teams, register for competitions, manage match schedules, publish results, and view standings.
 
 The application must be built as a real, database-backed platform rather than a static dashboard or UI-only prototype.
 

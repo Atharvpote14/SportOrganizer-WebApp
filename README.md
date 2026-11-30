@@ -1,7 +1,7 @@
  
 <div align="center">
 
-# 🏆 SPORT ORGANIZER
+# 🏆 TEVRA (formerly Sport Organizer)
 
 ### Your Game. Your Team. Your Tournament.
 
@@ -28,9 +28,10 @@
 
 Sports tournaments often rely on scattered spreadsheets, manual registrations, group chats, and confusing score updates.
 
-**Sport Organizer aims to bring the entire tournament experience into one organized platform.**
+**TEVRA aims to bring the entire tournament experience into one organized platform.**
 
-Whether you're a player looking for your next competition, a captain managing a team, or an organizer running a tournament, Sport Organizer is designed to make every step simpler.
+Whether you're a player looking for your next competition, a captain managing a team, or an organizer running a tournament, TEVRA is designed to make every step simpler.
+
 
 > 🎯 **Our mission:** Make sports tournament management accessible, organized, transparent, and enjoyable.
 
@@ -131,7 +132,7 @@ Permissions will be enforced on the server and through database policies—not j
 
 ## 🎨 Product Experience
 
-Sport Organizer is being designed as a clean, responsive sports SaaS application.
+Sport Organizer is being designed as a clean, responsive sports SaaS application, now rebranded as TEVRA (inspired by तीव्र - Tīvra, meaning intense/powerful/fast).
 
 - **Modern interface:** A consistent design system with reusable components.
 - **Responsive layouts:** Usable across desktop, tablet, and mobile screens.
@@ -426,7 +427,7 @@ The repository's actual implementation status should be updated as features are 
 
 ---
 
-## 🌟 Why Sport Organizer?
+## 🌟 Why TEVRA?
 
 Because organizing a tournament should be about the game—not endless spreadsheets, scattered messages, and manual score tracking.
 
@@ -440,7 +441,7 @@ If you find this project interesting, consider starring the repository ⭐ and f
 
 **Built with passion for better sports experiences.**
 
-<sub>Sport Organizer · A sports tournament management platform</sub>
+<sub>TEVRA (formerly Sport Organizer) · A sports tournament management platform</sub>
 
 <br/>
 
@@ -448,7 +449,7 @@ If you find this project interesting, consider starring the repository ⭐ and f
 
 <div align="center">
 
-**The people behind Sport Organizer.** 🚀
+**The people behind TEVRA.** 🚀
 
 <table>
 <tr>
@@ -516,6 +517,6 @@ If you find this project interesting, consider starring the repository ⭐ and f
 </div>
 
 
-[⬆ Back to Top](#-sport-organizer)
+[⬆ Back to Top](#-tevra)
 
 </div>

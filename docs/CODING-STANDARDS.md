@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document defines the coding conventions and development practices for the Sport Organizer Web App.
+This document defines the coding conventions and development practices for the TEVRA (formerly Sport Organizer) Web App.
 
 Every developer and AI coding agent must follow these standards when creating, modifying, reviewing, or debugging application code.
 
@@ -626,7 +626,7 @@ Before merging a feature, verify:
 
 ## 19. Instructions for AI Coding Agents
 
-Every AI coding agent working on Sport Organizer must:
+Every AI coding agent working on TEVRA (formerly Sport Organizer) must:
 
 1. Read the relevant project documents before implementing a major feature.
 2. Inspect existing files and patterns before creating new files.

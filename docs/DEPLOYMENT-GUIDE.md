@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document defines the deployment process for the Sport Organizer Web App, from local development to a production-ready application.
+This document defines the deployment process for the TEVRA (formerly Sport Organizer) Web App, from local development to a production-ready application.
 
 The goal is to deploy a secure, responsive, and reliable sports tournament management platform using:
 

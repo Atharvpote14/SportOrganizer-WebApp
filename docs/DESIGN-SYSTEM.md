@@ -1,8 +1,8 @@
-# Design System — Sport Organizer
+# Design System — TEVRA (formerly Sport Organizer)
 
 ## 1. Purpose
 
-This document defines the reusable UI components, component behavior, design tokens, composition patterns, and implementation conventions for the Sport Organizer Web App.
+This document defines the reusable UI components, component behavior, design tokens, composition patterns, and implementation conventions for the TEVRA (formerly Sport Organizer) Web App.
 
 The goal is to create a consistent, maintainable, accessible, and professional interface across public pages, user dashboards, tournament management, teams, matches, and administration.
 
@@ -193,7 +193,7 @@ Examples:
 - Registration approval panel
 - Match result form
 
-These components represent specific Sport Organizer features and should use lower-tier components wherever practical.
+These components represent specific TEVRA features and should use lower-tier components wherever practical.
 
 ## 6. Buttons
 
@@ -501,7 +501,7 @@ Recommended information:
 
 Keep page headings consistent across dashboard and management pages.
 
-## 14. Sport Organizer Feature Components
+## 14. TEVRA Feature Components
 
 ### TournamentCard
 

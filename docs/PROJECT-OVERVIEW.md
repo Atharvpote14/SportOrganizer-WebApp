@@ -1,8 +1,8 @@
-# Sport Organizer Web App — Project Overview
+# TEVRA (formerly Sport Organizer) Web App — Project Overview
 
 ## 1. Project Information
 
-- **Project Name:** Sport Organizer
+- **Project Name:** TEVRA
 - **Project Type:** Sports Tournament Management Web Application
 - **Platform:** Responsive Web Application
 - **Primary Users:** Students, College Sports Coordinators, Tournament Organizers, Team Captains, and Players
@@ -12,7 +12,7 @@
 
 ## 2. Project Vision
 
-Sport Organizer aims to provide a centralized platform where colleges, sports clubs, and tournament organizers can create and manage sports competitions without depending on scattered spreadsheets, messaging groups, and manual paperwork.
+TEVRA (inspired by तीव्र - Tīvra, meaning intense, powerful or fast) aims to provide a centralized platform where colleges, sports clubs, and tournament organizers can create and manage sports competitions without depending on scattered spreadsheets, messaging groups, and manual paperwork.
 
 The application should make tournament information accessible, simplify team registration, improve communication, and provide clear match schedules and results.
 
@@ -32,7 +32,7 @@ Common problems include:
 6. Lack of a centralized location for tournament information.
 7. Limited transparency regarding registration status and match results.
 
-Sport Organizer addresses these problems by bringing tournament-related activities into one organized digital platform.
+TEVRA addresses these problems by bringing tournament-related activities into one organized digital platform.
 
 ## 4. Project Objectives
 

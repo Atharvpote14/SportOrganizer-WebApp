@@ -11,8 +11,11 @@ const archivo = Archivo({
 })
 
 export const metadata: Metadata = {
-  title: "PitchPeople - Organizational Clarity for Modern Sports",
-  description: "The precision-built platform for players, coaches, analysts, and admins. Switch lenses. See what matters.",
+  title: "TEVRA - Powerful Sports Tournament Management",
+  description: "TEVRA (inspired by तीव्र - Tīvra, meaning intense, powerful or fast) is the modern platform for players, teams, organizers, and competitions. Discover tournaments. Build your team. Compete for glory.",
+  icons: {
+    icon: "/logo.png",
+  },
 }
 
 export default function RootLayout({

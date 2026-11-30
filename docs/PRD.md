@@ -1,8 +1,8 @@
-# Sport Organizer Web App — Product Requirements Document (PRD)
+# TEVRA (formerly Sport Organizer) — Product Requirements Document (PRD)
 
 ## 1. Document Information
 
-- **Project:** Sport Organizer
+- **Project:** TEVRA
 - **Document:** Product Requirements Document
 - **Version:** 1.0
 - **Status:** Initial Specification
@@ -14,7 +14,7 @@
 
 ## 2. Product Overview
 
-Sport Organizer is a web-based sports tournament management platform designed for colleges, sports clubs, teams, and tournament organizers.
+TEVRA (inspired by तीव्र - Tīvra, meaning intense, powerful or fast) is a web-based sports tournament management platform designed for colleges, sports clubs, teams, and tournament organizers.
 
 The platform centralizes tournament discovery, team registration, player management, match scheduling, scoring, results, and standings.
 
