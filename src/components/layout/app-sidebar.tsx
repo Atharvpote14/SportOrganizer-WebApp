@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSession } from "next-auth/react"
 import {
   LayoutDashboard,
   Trophy,
@@ -22,32 +23,32 @@ import {
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 
-const mainNav = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/tournaments", label: "Tournaments", icon: Trophy },
-  { href: "/dashboard/matches", label: "Matches", icon: Calendar },
-  { href: "/dashboard/teams", label: "Teams", icon: Users },
-]
+// Define roles and their hierarchy
+const ROLES = {
+  STUDENT: "STUDENT",
+  ORGANIZER: "ORGANIZER",
+  ADMIN: "ADMIN",
+  SUPER_ADMIN: "SUPER_ADMIN",
+}
 
-const managementNav = [
-  { href: "/dashboard/registrations", label: "Registrations", icon: ClipboardList },
-  { href: "/dashboard/results", label: "Results", icon: BarChart3 },
-  { href: "/dashboard/standings", label: "Standings", icon: Trophy },
-  { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
-]
+const roleHierarchy = {
+  [ROLES.STUDENT]: 0,
+  [ROLES.ORGANIZER]: 1,
+  [ROLES.ADMIN]: 2,
+  [ROLES.SUPER_ADMIN]: 3,
+}
 
-const accountNav = [
-  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
-  { href: "/dashboard/profile", label: "Profile", icon: User },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
-  { href: "/logout", label: "Sign out", icon: LogOut, destructive: true },
-]
+function hasRequiredRole(userRole: string | undefined, requiredRole: string): boolean {
+  if (!userRole) return false;
+  return roleHierarchy[userRole as keyof typeof roleHierarchy] >= roleHierarchy[requiredRole as keyof typeof roleHierarchy];
+}
 
 interface NavItem {
   href: string
   label: string
   icon: React.ComponentType<{ className?: string }>
   destructive?: boolean
+  requiredRole?: string
 }
 
 interface NavSection {
@@ -56,9 +57,33 @@ interface NavSection {
 }
 
 const navSections: NavSection[] = [
-  { title: "Main", items: mainNav },
-  { title: "Management", items: managementNav },
-  { title: "Account", items: accountNav },
+  {
+    title: "Main",
+    items: [
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/tournaments", label: "Tournaments", icon: Trophy, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/matches", label: "Matches", icon: Calendar, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/teams", label: "Teams", icon: Users, requiredRole: ROLES.STUDENT },
+    ],
+  },
+  {
+    title: "Management",
+    items: [
+      { href: "/dashboard/registrations", label: "Registrations", icon: ClipboardList, requiredRole: ROLES.ORGANIZER },
+      { href: "/dashboard/results", label: "Results", icon: BarChart3, requiredRole: ROLES.ORGANIZER },
+      { href: "/dashboard/standings", label: "Standings", icon: Trophy, requiredRole: ROLES.ORGANIZER },
+      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, requiredRole: ROLES.ORGANIZER },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { href: "/dashboard/notifications", label: "Notifications", icon: Bell, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/profile", label: "Profile", icon: User, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings, requiredRole: ROLES.STUDENT },
+      { href: "/logout", label: "Sign out", icon: LogOut, destructive: true, requiredRole: ROLES.STUDENT },
+    ],
+  },
 ]
 
 function NavItemComponent({ item, isActive }: { item: NavItem; isActive: boolean }) {
@@ -82,15 +107,22 @@ function NavItemComponent({ item, isActive }: { item: NavItem; isActive: boolean
   )
 }
 
-function NavSectionComponent({ section }: { section: NavSection }) {
+function NavSectionComponent({ section, userRole }: { section: NavSection; userRole: string | undefined }) {
   const pathname = usePathname()
+
+  const visibleItems = section.items.filter(item => {
+    if (!item.requiredRole) return true;
+    return hasRequiredRole(userRole, item.requiredRole);
+  });
+
+  if (visibleItems.length === 0) return null;
 
   return (
     <div className="space-y-1">
       <h3 className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
         {section.title}
       </h3>
-      {section.items.map((item) => (
+      {visibleItems.map((item) => (
         <NavItemComponent
           key={item.href}
           item={item}
@@ -104,6 +136,8 @@ function NavSectionComponent({ section }: { section: NavSection }) {
 export function AppSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const pathname = usePathname()
+  const { data: session } = useSession()
+  const userRole = (session?.user as any)?.role
 
   React.useEffect(() => {
     setIsCollapsed(false)
@@ -160,7 +194,7 @@ export function AppSidebar() {
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Sidebar navigation">
           {navSections.map((section) => (
-            <NavSectionComponent key={section.title} section={section} />
+            <NavSectionComponent key={section.title} section={section} userRole={userRole} />
           ))}
         </nav>
 

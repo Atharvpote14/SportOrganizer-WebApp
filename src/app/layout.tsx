@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google"
 import "./globals.css"
 import { AppHeader } from "@/components/layout/app-header"
 import { AppFooter } from "@/components/layout/app-footer"
+import { AuthProvider } from "@/components/auth-provider"
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -26,11 +27,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${archivo.className} font-[var(--font-body)]`}>
-        <div className="flex flex-col min-h-screen">
-          <AppHeader />
-          <main className="flex-1 w-full min-w-0 pt-20">{children}</main>
-          <AppFooter />
-        </div>
+        <AuthProvider>
+          <div className="flex flex-col min-h-screen">
+            <AppHeader />
+            <main className="flex-1 w-full min-w-0 pt-20">{children}</main>
+            <AppFooter />
+          </div>
+        </AuthProvider>
       </body>
     </html>
   )

@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { signIn, signOut, useSession } from "next-auth/react"
 
 const navLinks = [
   { href: "/tournaments", label: "Tournaments" },
@@ -14,6 +15,7 @@ const navLinks = [
 export function AppHeader() {
   const [scrolled, setScrolled] = React.useState(false)
   const pathname = usePathname()
+  const { data: session } = useSession()
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -71,12 +73,20 @@ export function AppHeader() {
 
         {/* Right: CTA buttons - Ghost 'Sign in', White pill 'Start' */}
         <div className="flex items-center gap-3">
-          <Link href="/login" className="btn-ghost hidden sm:inline-flex">
-            Sign in
-          </Link>
-          <Link href="/signup" className="btn-primary">
-            Start
-          </Link>
+          {session ? (
+            <button onClick={() => signOut()} className="btn-ghost">
+              Sign out
+            </button>
+          ) : (
+            <>
+              <button onClick={() => signIn("google")} className="btn-ghost hidden sm:inline-flex">
+                Sign in
+              </button>
+              <Link href="/signup" className="btn-primary">
+                Start
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

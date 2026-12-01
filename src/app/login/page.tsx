@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useState } from "react"
+import { signIn } from "next-auth/react"
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -72,6 +73,13 @@ export default function LoginPage() {
                 Sign In
               </Button>
             </form>
+
+            <div className="mt-4">
+              <Button variant="outline" className="w-full" onClick={() => signIn("google")}>
+                Sign in with Google
+              </Button>
+            </div>
+
             <div className="mt-6 text-center text-sm">
               <span className="text-[var(--text-secondary)]">Don&apos;t have an account? </span>
               <Link href="/signup" className="font-medium text-[var(--ready)] hover:text-[var(--ready-hover)]">
