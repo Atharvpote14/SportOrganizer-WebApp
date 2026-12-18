@@ -1,14 +1,7 @@
 import type { Metadata } from "next"
-import { Archivo } from "next/font/google"
 import "./globals.css"
 import { AuthProvider } from "@/components/auth-provider"
 import { SiteChrome } from "@/components/layout/site-chrome"
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["400", "500", "600", "700", "900"],
-})
 
 export const metadata: Metadata = {
   title: "TEVRA - Powerful Sports Tournament Management",
@@ -25,7 +18,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${archivo.className} font-[var(--font-body)]`}>
+      <body className="font-[var(--font-body)]">
         <AuthProvider>
           <SiteChrome>{children}</SiteChrome>
         </AuthProvider>
