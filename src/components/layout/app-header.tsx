@@ -4,13 +4,55 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { signIn, signOut, useSession } from "next-auth/react"
+import { signIn, useSession } from "next-auth/react"
 
 const navLinks = [
   { href: "/tournaments", label: "Tournaments" },
   { href: "/teams", label: "Teams" },
   { href: "/matches", label: "Matches" },
 ]
+
+function SignedInUser({
+  name,
+  email,
+  image,
+}: {
+  name: string | null
+  email: string | null
+  image: string | null
+}) {
+  const displayName = name || email || "User"
+  const initials = displayName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2)
+
+  return (
+    <Link
+      href="/dashboard"
+      title={`Signed in as ${displayName}`}
+      aria-label={`Signed in as ${displayName}. Open dashboard`}
+      className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-white/15 bg-white/10 py-1 pl-1 pr-3 transition-colors hover:bg-white/20"
+    >
+      <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[var(--ready)] text-xs font-bold text-white">
+        {image ? (
+          <img src={image} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+        ) : (
+          initials
+        )}
+        <span
+          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--rail)] bg-[var(--ready)]"
+          aria-hidden="true"
+        />
+      </span>
+      <span className="hidden max-w-[140px] truncate text-sm font-medium text-white sm:inline">
+        {displayName}
+      </span>
+    </Link>
+  )
+}
 
 export function AppHeader() {
   const [scrolled, setScrolled] = React.useState(false)
@@ -71,15 +113,28 @@ export function AppHeader() {
           })}
         </nav>
 
-        {/* Right: CTA buttons - Ghost 'Sign in', White pill 'Start' */}
-        <div className="flex items-center gap-3">
+        {/* Right: auth actions */}
+        <div className="flex items-center gap-2">
           {session ? (
-            <button onClick={() => signOut()} className="btn-ghost">
-              Sign out
-            </button>
+            <>
+              <Link
+                href="/dashboard"
+                className="btn-ghost text-white/90 hover:bg-white/10 hover:text-white"
+              >
+                Dashboard
+              </Link>
+              <SignedInUser
+                name={session.user?.name || null}
+                email={session.user?.email || null}
+                image={session.user?.image || null}
+              />
+            </>
           ) : (
             <>
-              <button onClick={() => signIn("google")} className="btn-ghost hidden sm:inline-flex">
+              <button
+                onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+                className="btn-ghost text-white/90 hover:bg-white/10 hover:text-white"
+              >
                 Sign in
               </button>
               <Link href="/signup" className="btn-primary">

@@ -23,27 +23,43 @@ export default function TournamentCard({ tournament }: TournamentCardProps) {
 
   const statusClasses: Record<string, "ready" | "waiting" | "blocked" | "info"> = {
     published: "ready",
+    REGISTRATION_OPEN: "ready",
     registration_closed: "waiting",
+    REGISTRATION_CLOSED: "waiting",
+    IN_PROGRESS: "ready",
     pending: "waiting",
     completed: "ready",
+    COMPLETED: "ready",
     draft: "info",
+    DRAFT: "info",
     cancelled: "info",
+    CANCELLED: "info",
+  }
+
+  const statusLabels: Record<string, string> = {
+    published: "Published",
+    REGISTRATION_OPEN: "Registration Open",
+    registration_closed: "Registration Closed",
+    REGISTRATION_CLOSED: "Registration Closed",
+    IN_PROGRESS: "In Progress",
+    pending: "Pending",
+    completed: "Completed",
+    COMPLETED: "Completed",
+    draft: "Draft",
+    DRAFT: "Draft",
+    cancelled: "Cancelled",
+    CANCELLED: "Cancelled",
   }
 
   const status = statusClasses[tournamentStatus] || "info"
+  const statusLabel = statusLabels[tournamentStatus] || "Other"
 
 return (
     <Card className="card-hover">
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-heading font-semibold text-xl">{name}</h3>
-          <StatusChip
-            status={status}
-            label={status === "ready" ? "Published" :
-                   status === "waiting" ? "Pending" :
-                   status === "blocked" ? "Blocked" :
-                   status === "info" ? "Info" : "Other"}
-          />
+          <StatusChip status={status} label={statusLabel} />
         </div>
         <CardContent className="pt-0">
           <div className="space-y-3">
@@ -78,7 +94,7 @@ return (
         <CardFooter className="pt-4 border-t border-[var(--border)]">
           <div className="flex justify-between">
             <span className="text-sm font-mono text-[var(--text-muted)]">Status</span>
-            <span className="font-medium">{name}</span>
+            <span className="font-medium">{statusLabel}</span>
           </div>
         </CardFooter>
       </div>

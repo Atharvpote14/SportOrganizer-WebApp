@@ -1,28 +1,47 @@
 import { cn } from "@/lib/utils"
+import type { ReactNode } from "react"
 
-type StatusVariant = "ready" | "waiting" | "blocked" | "info"
+export type StatusVariant =
+  | "ready"
+  | "waiting"
+  | "blocked"
+  | "info"
+  | "warn"
+  | "text-muted"
+  | "muted"
 
 interface StatusChipProps {
-  status: StatusVariant
+  status?: StatusVariant
   label?: string
   className?: string
   showDot?: boolean
   size?: "sm" | "md" | "lg"
+  icon?: ReactNode
+  variant?: StatusVariant
+  children?: ReactNode
 }
 
-export function StatusChip({ 
-  status, 
-  label, 
-  className, 
+export function StatusChip({
+  status,
+  label,
+  className,
   showDot = true,
-  size = "md"
+  size = "md",
+  icon,
+  variant,
+  children,
 }: StatusChipProps) {
+  const resolvedVariant: StatusVariant = variant ?? status ?? "info"
+
   const getLabel = (status: StatusVariant) => {
     const labels: Record<StatusVariant, string> = {
       ready: "Ready",
       waiting: "Waiting",
       blocked: "Blocked",
       info: "Info",
+      warn: "Warn",
+      "text-muted": "Muted",
+      muted: "Muted",
     }
     return label ?? labels[status]
   }
@@ -69,17 +88,34 @@ export function StatusChip({
       text: "var(--info-text)",
       dot: "var(--info)",
     },
+    warn: {
+      bg: "var(--warn-soft)",
+      text: "var(--warn-text)",
+      dot: "var(--warn)",
+    },
+    "text-muted": {
+      bg: "var(--bgsunk)",
+      text: "var(--text-muted)",
+      dot: "var(--text-muted)",
+    },
+    muted: {
+      bg: "var(--bgsunk)",
+      text: "var(--text-muted)",
+      dot: "var(--text-muted)",
+    },
   }
 
-  const variant = variants[status]
+  const resolved = variants[resolvedVariant] ?? variants.info
 
   return (
     <span
       className={cn(baseClasses, sizeClasses[size], heights[size], className)}
-      style={{ backgroundColor: variant.bg, color: variant.text }}
+      style={{ backgroundColor: resolved.bg, color: resolved.text }}
     >
-      {showDot && <span className={cn(dotClasses, dotSizes[size])} style={{ backgroundColor: variant.dot }} aria-hidden="true" />}
-      {getLabel(status)}
+      {icon && <span className="flex items-center">{icon}</span>}
+      {showDot && !icon && <span className={cn(dotClasses, dotSizes[size])} style={{ backgroundColor: resolved.dot }} aria-hidden="true" />}
+      {getLabel(resolvedVariant)}
+      {children}
     </span>
   )
 }
@@ -90,6 +126,9 @@ export function StatusDot({ status, size = "md" }: { status: StatusVariant; size
     waiting: "var(--waiting)",
     blocked: "var(--blocked)",
     info: "var(--info)",
+    warn: "var(--warn)",
+    "text-muted": "var(--text-muted)",
+    muted: "var(--text-muted)",
   }
 
   const dotSizes = {
@@ -101,7 +140,7 @@ export function StatusDot({ status, size = "md" }: { status: StatusVariant; size
   return (
     <span
       className={cn("rounded-full flex-shrink-0", dotSizes[size])}
-      style={{ backgroundColor: colors[status] }}
+      style={{ backgroundColor: colors[status] ?? "var(--info)" }}
       aria-hidden="true"
     />
   )

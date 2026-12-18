@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useSession } from "next-auth/react"
+import { signOut } from "next-auth/react"
 import {
   LayoutDashboard,
   Trophy,
@@ -16,31 +16,30 @@ import {
   User,
   Settings,
   LogOut,
-  Menu,
   X,
+  ChevronLeft,
   ChevronRight,
+  ShieldCheck,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useState } from "react"
 
-// Define roles and their hierarchy
-const ROLES = {
-  STUDENT: "STUDENT",
-  ORGANIZER: "ORGANIZER",
-  ADMIN: "ADMIN",
-  SUPER_ADMIN: "SUPER_ADMIN",
+const roleHierarchy: Record<string, number> = {
+  STUDENT: 0,
+  ORGANIZER: 1,
+  ADMIN: 2,
+  SUPER_ADMIN: 3,
 }
 
-const roleHierarchy = {
-  [ROLES.STUDENT]: 0,
-  [ROLES.ORGANIZER]: 1,
-  [ROLES.ADMIN]: 2,
-  [ROLES.SUPER_ADMIN]: 3,
+const roleLabels: Record<string, string> = {
+  STUDENT: "Student",
+  ORGANIZER: "Organizer",
+  ADMIN: "Admin",
+  SUPER_ADMIN: "Super Admin",
 }
 
 function hasRequiredRole(userRole: string | undefined, requiredRole: string): boolean {
-  if (!userRole) return false;
-  return roleHierarchy[userRole as keyof typeof roleHierarchy] >= roleHierarchy[requiredRole as keyof typeof roleHierarchy];
+  if (!userRole) return false
+  return (roleHierarchy[userRole] ?? -1) >= (roleHierarchy[requiredRole] ?? 99)
 }
 
 interface NavItem {
@@ -60,151 +59,204 @@ const navSections: NavSection[] = [
   {
     title: "Main",
     items: [
-      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, requiredRole: ROLES.STUDENT },
-      { href: "/dashboard/tournaments", label: "Tournaments", icon: Trophy, requiredRole: ROLES.STUDENT },
-      { href: "/dashboard/matches", label: "Matches", icon: Calendar, requiredRole: ROLES.STUDENT },
-      { href: "/dashboard/teams", label: "Teams", icon: Users, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, requiredRole: "STUDENT" },
+      { href: "/dashboard/tournaments", label: "Tournaments", icon: Trophy, requiredRole: "STUDENT" },
+      { href: "/dashboard/matches", label: "Matches", icon: Calendar, requiredRole: "STUDENT" },
+      { href: "/dashboard/teams", label: "Teams", icon: Users, requiredRole: "STUDENT" },
     ],
   },
   {
     title: "Management",
     items: [
-      { href: "/dashboard/registrations", label: "Registrations", icon: ClipboardList, requiredRole: ROLES.ORGANIZER },
-      { href: "/dashboard/results", label: "Results", icon: BarChart3, requiredRole: ROLES.ORGANIZER },
-      { href: "/dashboard/standings", label: "Standings", icon: Trophy, requiredRole: ROLES.ORGANIZER },
-      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, requiredRole: ROLES.ORGANIZER },
+      { href: "/dashboard/registrations", label: "Registrations", icon: ClipboardList, requiredRole: "ORGANIZER" },
+      { href: "/dashboard/results", label: "Results", icon: BarChart3, requiredRole: "ORGANIZER" },
+      { href: "/dashboard/standings", label: "Standings", icon: Trophy, requiredRole: "ORGANIZER" },
+      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, requiredRole: "ORGANIZER" },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      { href: "/dashboard/users", label: "Users", icon: ShieldCheck, requiredRole: "SUPER_ADMIN" },
     ],
   },
   {
     title: "Account",
     items: [
-      { href: "/dashboard/notifications", label: "Notifications", icon: Bell, requiredRole: ROLES.STUDENT },
-      { href: "/dashboard/profile", label: "Profile", icon: User, requiredRole: ROLES.STUDENT },
-      { href: "/dashboard/settings", label: "Settings", icon: Settings, requiredRole: ROLES.STUDENT },
-      { href: "/logout", label: "Sign out", icon: LogOut, destructive: true, requiredRole: ROLES.STUDENT },
+      { href: "/dashboard/notifications", label: "Notifications", icon: Bell, requiredRole: "STUDENT" },
+      { href: "/dashboard/profile", label: "Profile", icon: User, requiredRole: "STUDENT" },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings, requiredRole: "STUDENT" },
     ],
   },
 ]
 
-function NavItemComponent({ item, isActive }: { item: NavItem; isActive: boolean }) {
-  return (
-    <Link
-      href={item.href}
-      className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-        isActive
-          ? "bg-[var(--ready-10)] text-[var(--ready)] border-l-2 border-[var(--ready)]"
-          : item.destructive
-          ? "text-[var(--blocked)] hover:bg-[var(--blocked-10)]"
-          : "text-[var(--text-muted)] hover:text-white",
-      )}
-      title={item.label}
-      aria-label={item.label}
-    >
-      <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="truncate">{item.label}</span>
-    </Link>
-  )
+function isItemActive(pathname: string, href: string): boolean {
+  if (href === "/dashboard") return pathname === "/dashboard"
+  return pathname === href || pathname.startsWith(href + "/")
 }
 
-function NavSectionComponent({ section, userRole }: { section: NavSection; userRole: string | undefined }) {
-  const pathname = usePathname()
-
-  const visibleItems = section.items.filter(item => {
-    if (!item.requiredRole) return true;
-    return hasRequiredRole(userRole, item.requiredRole);
-  });
-
-  if (visibleItems.length === 0) return null;
-
-  return (
-    <div className="space-y-1">
-      <h3 className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-        {section.title}
-      </h3>
-      {visibleItems.map((item) => (
-        <NavItemComponent
-          key={item.href}
-          item={item}
-          isActive={pathname.startsWith(item.href)}
-        />
-      ))}
-    </div>
-  )
+interface AppSidebarProps {
+  userRole?: string
+  userName?: string | null
+  userEmail?: string | null
+  mobileOpen: boolean
+  onMobileClose: () => void
+  collapsed: boolean
+  onToggleCollapse: () => void
 }
 
-export function AppSidebar() {
-  const [isCollapsed, setIsCollapsed] = useState(false)
+export function AppSidebar({
+  userRole,
+  userName,
+  userEmail,
+  mobileOpen,
+  onMobileClose,
+  collapsed,
+  onToggleCollapse,
+}: AppSidebarProps) {
   const pathname = usePathname()
-  const { data: session } = useSession()
-  const userRole = (session?.user as any)?.role
-
-  React.useEffect(() => {
-    setIsCollapsed(false)
-  }, [pathname])
+  const roleLabel = roleLabels[userRole || "STUDENT"] || "Student"
+  const initials = (userName || userEmail || "U")
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2)
 
   return (
     <>
-      <button
-        type="button"
-        className="fixed top-16 left-4 z-50 h-10 w-10 rounded-lg bg-[var(--rail)] shadow-lg border border-[var(--border)] items-center justify-center md:hidden"
-        onClick={() => setIsCollapsed(true)}
-        aria-label="Open sidebar"
-      >
-        <Menu className="h-5 w-5" aria-hidden="true" />
-      </button>
-
-      {false && (
-        <div
-          className="fixed inset-0 z-40 bg-[var(--rail-80)] backdrop-blur-sm md:hidden"
-          onClick={() => setIsCollapsed(false)}
-          aria-hidden="true"
-        />
-      )}
+      {/* Mobile overlay */}
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity lg:hidden",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
+        onClick={onMobileClose}
+        aria-hidden="true"
+      />
 
       <aside
         className={cn(
-          "fixed top-16 left-0 z-50 h-[calc(100vh-4rem)] border-r bg-[var(--rail)] transition-all duration-300 flex flex-col",
-          "md:translate-x-0",
-          isCollapsed ? "translate-x-0 w-64" : "-translate-x-full w-64",
+          "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-white/10 bg-[var(--rail)] transition-all duration-300",
+          "lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
+          collapsed ? "lg:w-20" : "lg:w-64"
         )}
-        aria-label="Main navigation"
+        aria-label="Dashboard navigation"
       >
-        <div className="flex h-14 items-center justify-between px-4 border-b border-[var(--border)]">
-          <Link href="/dashboard" className="flex items-center gap-2" aria-label="TEVRA Dashboard">
+        {/* Brand */}
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-white/10 px-4", collapsed && "lg:justify-center lg:px-2")}>
+          <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="TEVRA Dashboard">
             <img src="/logo.png" alt="TEVRA Logo" className="h-8 w-8 object-contain" />
-            {!isCollapsed && (
-              <span className="text-base font-bold tracking-tight text-white">
-                TEVRA
-              </span>
-            )}
+            <span className={cn("font-heading text-base font-bold tracking-tight text-white", collapsed && "lg:hidden")}>
+              TEVRA
+            </span>
           </Link>
-          {!isCollapsed && (
-            <button
-              type="button"
-              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--ready-10)] hover:text-[var(--ready)] transition-colors"
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!isCollapsed}
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            className="ml-auto rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white lg:hidden"
+            onClick={onMobileClose}
+            aria-label="Close navigation"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Sidebar navigation">
-          {navSections.map((section) => (
-            <NavSectionComponent key={section.title} section={section} userRole={userRole} />
-          ))}
-        </nav>
+        {/* Desktop collapse toggle */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="absolute -right-3 top-20 hidden h-6 w-6 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-md transition-colors hover:text-[var(--ready)] lg:flex"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
 
-        {!isCollapsed && (
-          <div className="border-t p-4 border-[var(--border)]">
-            <div className="text-xs text-center text-[var(--text-muted)]">
-              TEVRA v1.0.0
+        {/* User card */}
+        <div className={cn("mx-3 mt-4 rounded-xl border border-white/10 bg-white/5 p-3", collapsed && "lg:mx-2 lg:p-2")}>
+          <div className={cn("flex items-center gap-3", collapsed && "lg:justify-center")}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ready)] text-xs font-bold text-white">
+              {initials}
+            </div>
+            <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
+              <p className="truncate text-sm font-semibold text-white">{userName || "User"}</p>
+              <p className="truncate text-[11px] font-mono uppercase tracking-wider text-[var(--ready)]">
+                {roleLabel}
+              </p>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Sidebar navigation">
+          {navSections.map((section) => {
+            const visibleItems = section.items.filter(
+              (item) => !item.requiredRole || hasRequiredRole(userRole, item.requiredRole)
+            )
+            if (visibleItems.length === 0) return null
+
+            return (
+              <div key={section.title} className="space-y-1">
+                <h3
+                  className={cn(
+                    "px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40",
+                    collapsed && "lg:hidden"
+                  )}
+                >
+                  {section.title}
+                </h3>
+                {visibleItems.map((item) => {
+                  const active = isItemActive(pathname, item.href)
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onMobileClose}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        collapsed && "lg:justify-center lg:px-2",
+                        active
+                          ? "bg-[var(--ready-10)] text-[var(--ready)]"
+                          : "text-white/65 hover:bg-white/5 hover:text-white"
+                      )}
+                      title={item.label}
+                      aria-label={item.label}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            )
+          })}
+        </nav>
+
+        {/* Footer / sign out */}
+        <div className="border-t border-white/10 p-3">
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--blocked)] transition-colors hover:bg-[var(--blocked-10)]",
+              collapsed && "lg:justify-center lg:px-2"
+            )}
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className={cn(collapsed && "lg:hidden")}>Sign out</span>
+          </button>
+          <p className={cn("pt-2 text-center text-[10px] font-mono uppercase tracking-wider text-white/30", collapsed && "lg:hidden")}>
+            TEVRA v1.0.0
+          </p>
+        </div>
       </aside>
     </>
   )

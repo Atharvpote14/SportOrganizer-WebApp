@@ -23,6 +23,13 @@
     --info: #0284c7;
     --info-soft: #e0f2fe;
     --info-text: #1e293b;
+    --info-10: rgb(2 132 199 / 0.1);
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-text: #78350f;
+    --warn-10: rgb(217 119 6 / 0.1);
+    --accent: #0284c7;
+    --accent-10: rgb(2 132 199 / 0.1);
     --volt: #84cc16;
     /* Alpha-safe variants (Tailwind opacity modifiers don't work on hex vars) */
     --ready-10: rgb(22 163 74 / 0.1);
