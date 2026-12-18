@@ -4,7 +4,18 @@ import { Pool } from 'pg'
 
 const connectionString = process.env.DATABASE_URL
 
-const pool = new Pool({ connectionString })
+if (!connectionString) {
+  console.error(
+    "[prisma] DATABASE_URL is not set. Add it to the environment variables of your hosting project (Vercel: Project Settings > Environment Variables)."
+  )
+}
+
+const pool = new Pool({
+  connectionString,
+  max: 5,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 15_000,
+})
 const adapter = new PrismaPg(pool)
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient }

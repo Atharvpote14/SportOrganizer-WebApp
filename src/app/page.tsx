@@ -4,40 +4,46 @@ import { HomeContent, type HomeTournament } from "@/components/features/home/hom
 export const dynamic = "force-dynamic"
 
 export default async function HomePage() {
-  const rows = await prisma.tournament.findMany({
-    where: {
-      isPublic: true,
-      status: { in: ["REGISTRATION_OPEN", "REGISTRATION_CLOSED", "IN_PROGRESS"] },
-    },
-    orderBy: { startDate: "asc" },
-    take: 6,
-    select: {
-      id: true,
-      name: true,
-      sport: true,
-      status: true,
-      startDate: true,
-      endDate: true,
-      venue: true,
-      maxTeams: true,
-      _count: { select: { teams: true } },
-    },
-  })
+  let tournaments: HomeTournament[] = []
 
-  const tournaments: HomeTournament[] = rows.map((t) => ({
-    id: t.id,
-    name: t.name,
-    sportName: t.sport
-      .replace(/_/g, " ")
-      .toLowerCase()
-      .replace(/\b\w/g, (c) => c.toUpperCase()),
-    status: t.status,
-    startDate: t.startDate.toISOString(),
-    endDate: t.endDate ? t.endDate.toISOString() : undefined,
-    location: t.venue,
-    maxTeams: t.maxTeams,
-    registeredTeams: t._count.teams,
-  }))
+  try {
+    const rows = await prisma.tournament.findMany({
+      where: {
+        isPublic: true,
+        status: { in: ["REGISTRATION_OPEN", "REGISTRATION_CLOSED", "IN_PROGRESS"] },
+      },
+      orderBy: { startDate: "asc" },
+      take: 6,
+      select: {
+        id: true,
+        name: true,
+        sport: true,
+        status: true,
+        startDate: true,
+        endDate: true,
+        venue: true,
+        maxTeams: true,
+        _count: { select: { teams: true } },
+      },
+    })
+
+    tournaments = rows.map((t) => ({
+      id: t.id,
+      name: t.name,
+      sportName: t.sport
+        .replace(/_/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase()),
+      status: t.status,
+      startDate: t.startDate.toISOString(),
+      endDate: t.endDate ? t.endDate.toISOString() : undefined,
+      location: t.venue,
+      maxTeams: t.maxTeams,
+      registeredTeams: t._count.teams,
+    }))
+  } catch (error) {
+    console.error("[home] Failed to load upcoming tournaments from the database:", error)
+  }
 
   return <HomeContent tournaments={tournaments} />
 }
