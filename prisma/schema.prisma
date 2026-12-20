@@ -86,6 +86,10 @@ model Tournament {
   name        String
   slug        String   @unique
   description String?
+  thumbnailUrl String?
+  thumbnailFocusX Float  @default(50)
+  thumbnailFocusY Float  @default(50)
+  thumbnailZoom   Float  @default(1)
   sport       Sport
   format      TournamentFormat
   startDate   DateTime
@@ -95,6 +99,21 @@ model Tournament {
   status      TournamentStatus @default(DRAFT)
   isPublic    Boolean  @default(true)
   allowWaitlist Boolean @default(false)
+  shortName         String?
+  address           String?
+  city              String?
+  state             String?
+  country           String?
+  registrationStart DateTime?
+  registrationEnd   DateTime?
+  minPlayersPerTeam Int      @default(5)
+  maxPlayersPerTeam Int      @default(18)
+  entryFee          Int      @default(0)
+  prizePool         Int      @default(0)
+  rules             String?
+  contactEmail      String?
+  contactPhone      String?
+  requireApproval   Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

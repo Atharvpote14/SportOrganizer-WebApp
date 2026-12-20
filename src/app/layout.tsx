@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { AuthProvider } from "@/components/auth-provider"
 import { SiteChrome } from "@/components/layout/site-chrome"
+import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: "TEVRA - Powerful Sports Tournament Management",
@@ -21,6 +22,7 @@ export default function RootLayout({
       <body className="font-[var(--font-body)]">
         <AuthProvider>
           <SiteChrome>{children}</SiteChrome>
+          <Toaster />
         </AuthProvider>
       </body>
     </html>

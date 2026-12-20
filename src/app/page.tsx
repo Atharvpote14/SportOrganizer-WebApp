@@ -23,6 +23,10 @@ export default async function HomePage() {
         endDate: true,
         venue: true,
         maxTeams: true,
+        thumbnailUrl: true,
+        thumbnailFocusX: true,
+        thumbnailFocusY: true,
+        thumbnailZoom: true,
         _count: { select: { teams: true } },
       },
     })
@@ -40,6 +44,10 @@ export default async function HomePage() {
       location: t.venue,
       maxTeams: t.maxTeams,
       registeredTeams: t._count.teams,
+      thumbnailUrl: t.thumbnailUrl,
+      thumbnailFocusX: t.thumbnailFocusX,
+      thumbnailFocusY: t.thumbnailFocusY,
+      thumbnailZoom: t.thumbnailZoom,
     }))
   } catch (error) {
     console.error("[home] Failed to load upcoming tournaments from the database:", error)

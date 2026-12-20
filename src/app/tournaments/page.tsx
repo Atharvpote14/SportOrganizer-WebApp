@@ -1,115 +1,52 @@
-"use client"
-
-import { PageHeader } from "@/components/layout/page-header"
-import TournamentCard from "@/components/features/tournaments/tournament-card"
+import { prisma } from "@/lib/prisma"
+import { sportLabel } from "@/lib/tournaments"
+import { PublicTournamentsList } from "@/components/features/tournaments/public-tournaments-list"
 import type { TournamentCardProps } from "@/components/features/tournaments/tournament-card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Search } from "lucide-react"
-import Link from "next/link"
 
-const tournaments: TournamentCardProps['tournament'][] = [
-  {
-    id: "1",
-    name: "Inter-College Football Championship",
-    sportName: "Football",
-    status: "published",
-    startDate: "2025-03-15",
-    endDate: "2025-03-20",
-    location: "Main Stadium",
-    maxTeams: 16,
-    registeredTeams: 12,
-  },
-  {
-    id: "2",
-    name: "Basketball League 2025",
-    sportName: "Basketball",
-    status: "published",
-    startDate: "2025-04-01",
-    endDate: "2025-04-10",
-    location: "Sports Complex",
-    maxTeams: 10,
-    registeredTeams: 8,
-  },
-  {
-    id: "3",
-    name: "Cricket Premier Cup",
-    sportName: "Cricket",
-    status: "registration_closed",
-    startDate: "2025-04-15",
-    endDate: "2025-04-25",
-    location: "Cricket Ground",
-    maxTeams: 16,
-    registeredTeams: 16,
-  },
-  {
-    id: "4",
-    name: "Volleyball Summer Cup",
-    sportName: "Volleyball",
-    status: "draft",
-    startDate: "2025-05-01",
-    endDate: "2025-05-10",
-    location: "Indoor Arena",
-    maxTeams: 8,
-    registeredTeams: 0,
-  },
-  {
-    id: "5",
-    name: "Tennis Open 2025",
-    sportName: "Tennis",
-    status: "published",
-    startDate: "2025-06-15",
-    endDate: "2025-06-25",
-    location: "Tennis Center",
-    maxTeams: 32,
-    registeredTeams: 24,
-  },
-  {
-    id: "6",
-    name: "Badminton Championship",
-    sportName: "Badminton",
-    status: "published",
-    startDate: "2025-07-01",
-    endDate: "2025-07-07",
-    location: "Sports Hall",
-    maxTeams: 16,
-    registeredTeams: 14,
-  },
-]
+export const dynamic = "force-dynamic"
 
-export default function TournamentsPage() {
-  return (
-    <div className="section bg-[var(--bgsunk)]">
-      <div className="container">
-      <PageHeader
-        title="Tournaments"
-        description="Discover and join sports tournaments"
-        eyebrow="Browse"
-        action={
-          <Button asChild>
-            <Link href="/tournaments/new">Create Tournament</Link>
-          </Button>
-        }
-      />
+export default async function TournamentsPage() {
+  let tournaments: TournamentCardProps["tournament"][] = []
 
-      <div className="mb-10">
-        <div className="relative max-w-md">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-muted)]" aria-hidden="true" />
-          <Input
-            type="search"
-            placeholder="Search tournaments..."
-            className="pl-12"
-            aria-label="Search tournaments"
-          />
-        </div>
-      </div>
+  try {
+    const rows = await prisma.tournament.findMany({
+      where: { isPublic: true, status: { not: "DRAFT" } },
+      orderBy: { startDate: "asc" },
+      select: {
+        id: true,
+        name: true,
+        sport: true,
+        status: true,
+        startDate: true,
+        endDate: true,
+        venue: true,
+        maxTeams: true,
+        thumbnailUrl: true,
+        thumbnailFocusX: true,
+        thumbnailFocusY: true,
+        thumbnailZoom: true,
+        _count: { select: { teams: true } },
+      },
+    })
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tournaments.map((tournament) => (
-          <TournamentCard key={tournament.id} tournament={tournament} />
-        ))}
-      </div>
-      </div>
-    </div>
-  )
+    tournaments = rows.map((t) => ({
+      id: t.id,
+      name: t.name,
+      sportName: sportLabel(t.sport),
+      status: t.status,
+      startDate: t.startDate.toISOString(),
+      endDate: t.endDate ? t.endDate.toISOString() : undefined,
+      location: t.venue,
+      maxTeams: t.maxTeams,
+      registeredTeams: t._count.teams,
+      thumbnailUrl: t.thumbnailUrl,
+      thumbnailFocusX: t.thumbnailFocusX,
+      thumbnailFocusY: t.thumbnailFocusY,
+      thumbnailZoom: t.thumbnailZoom,
+    }))
+  } catch (error) {
+    console.error("[tournaments] Failed to load public tournaments:", error)
+  }
+
+  return <PublicTournamentsList tournaments={tournaments} />
 }

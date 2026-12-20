@@ -1,8 +1,10 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import Link from "next/link"
 import { StatusChip } from "@/components/ui/status-chip"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
+import { ArrowRight } from "lucide-react"
+import { TournamentThumbnail } from "@/components/features/tournaments/tournament-thumbnail"
 
 export type TournamentCardProps = {
   tournament: {
@@ -15,11 +17,15 @@ export type TournamentCardProps = {
     location?: string | null
     maxTeams: number
     registeredTeams: number
+    thumbnailUrl?: string | null
+    thumbnailFocusX?: number
+    thumbnailFocusY?: number
+    thumbnailZoom?: number
   }
 }
 
 export default function TournamentCard({ tournament }: TournamentCardProps) {
-  const { id, name, sportName, status: tournamentStatus, startDate, endDate, location, maxTeams, registeredTeams } = tournament
+  const { id, name, sportName, status: tournamentStatus, startDate, endDate, location, maxTeams, registeredTeams, thumbnailUrl, thumbnailFocusX, thumbnailFocusY, thumbnailZoom } = tournament
 
   const statusClasses: Record<string, "ready" | "waiting" | "blocked" | "info"> = {
     published: "ready",
@@ -54,9 +60,19 @@ export default function TournamentCard({ tournament }: TournamentCardProps) {
   const status = statusClasses[tournamentStatus] || "info"
   const statusLabel = statusLabels[tournamentStatus] || "Other"
 
-return (
-    <Card className="card-hover">
-      <div className="p-6">
+  return (
+    <Card className="card-hover overflow-hidden">
+      {thumbnailUrl && (
+        <div className="relative aspect-video w-full overflow-hidden bg-[var(--bgsunk)]">
+          <TournamentThumbnail
+            src={thumbnailUrl}
+            focusX={thumbnailFocusX ?? 50}
+            focusY={thumbnailFocusY ?? 50}
+            zoom={thumbnailZoom ?? 1}
+          />
+        </div>
+      )}
+      <Link href={`/tournaments/${id}`} className="block p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-heading font-semibold text-xl">{name}</h3>
           <StatusChip status={status} label={statusLabel} />
@@ -92,12 +108,15 @@ return (
           </div>
         </CardContent>
         <CardFooter className="pt-4 border-t border-[var(--border)]">
-          <div className="flex justify-between">
+          <div className="flex w-full justify-between items-center">
             <span className="text-sm font-mono text-[var(--text-muted)]">Status</span>
-            <span className="font-medium">{statusLabel}</span>
+            <span className="font-medium flex items-center gap-1">
+              {statusLabel}
+              <ArrowRight className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
+            </span>
           </div>
         </CardFooter>
-      </div>
+      </Link>
     </Card>
   )
 }
