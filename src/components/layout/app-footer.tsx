@@ -25,7 +25,7 @@ export function AppFooter() {
             <ul className="space-y-3 text-[var(--text-muted)]">
               <li><Link href="/tournaments" className="hover:text-[var(--ready)] transition-colors">Tournaments</Link></li>
               <li><Link href="/teams" className="hover:text-[var(--ready)] transition-colors">Teams</Link></li>
-              <li><Link href="/matches" className="hover:text-[var(--ready)] transition-colors">Matches</Link></li>
+              <li><Link href="/matches" className="hover:text-[var(--ready)] transition-colors">Live Scores</Link></li>
               <li><Link href="/standings" className="hover:text-[var(--ready)] transition-colors">Standings</Link></li>
               <li><Link href="/analytics" className="hover:text-[var(--ready)] transition-colors">Analytics</Link></li>
             </ul>

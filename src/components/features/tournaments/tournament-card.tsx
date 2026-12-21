@@ -2,8 +2,9 @@
 
 import Link from "next/link"
 import { StatusChip } from "@/components/ui/status-chip"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { ArrowRight } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Activity, ArrowRight } from "lucide-react"
 import { TournamentThumbnail } from "@/components/features/tournaments/tournament-thumbnail"
 
 export type TournamentCardProps = {
@@ -59,18 +60,21 @@ export default function TournamentCard({ tournament }: TournamentCardProps) {
 
   const status = statusClasses[tournamentStatus] || "info"
   const statusLabel = statusLabels[tournamentStatus] || "Other"
+  const isActive = tournamentStatus === "IN_PROGRESS"
 
   return (
     <Card className="card-hover overflow-hidden">
       {thumbnailUrl && (
-        <div className="relative aspect-video w-full overflow-hidden bg-[var(--bgsunk)]">
-          <TournamentThumbnail
-            src={thumbnailUrl}
-            focusX={thumbnailFocusX ?? 50}
-            focusY={thumbnailFocusY ?? 50}
-            zoom={thumbnailZoom ?? 1}
-          />
-        </div>
+        <Link href={`/tournaments/${id}`} className="block" aria-label={`Open ${name}`}>
+          <div className="relative aspect-video w-full overflow-hidden bg-[var(--bgsunk)]">
+            <TournamentThumbnail
+              src={thumbnailUrl}
+              focusX={thumbnailFocusX ?? 50}
+              focusY={thumbnailFocusY ?? 50}
+              zoom={thumbnailZoom ?? 1}
+            />
+          </div>
+        </Link>
       )}
       <Link href={`/tournaments/${id}`} className="block p-6">
         <div className="flex items-center justify-between mb-4">
@@ -107,16 +111,29 @@ export default function TournamentCard({ tournament }: TournamentCardProps) {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="pt-4 border-t border-[var(--border)]">
-          <div className="flex w-full justify-between items-center">
-            <span className="text-sm font-mono text-[var(--text-muted)]">Status</span>
-            <span className="font-medium flex items-center gap-1">
-              {statusLabel}
-              <ArrowRight className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
-            </span>
-          </div>
-        </CardFooter>
       </Link>
+      <div className="px-6 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+          <Link
+            href={`/tournaments/${id}`}
+            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            View details
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+          {isActive && (
+            <Button size="sm" asChild>
+              <Link
+                href={`/tournaments/${id}/live`}
+                aria-label={`Open live score for ${name}`}
+              >
+                <Activity className="w-4 h-4 mr-1" aria-hidden="true" />
+                Live Score
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
     </Card>
   )
 }

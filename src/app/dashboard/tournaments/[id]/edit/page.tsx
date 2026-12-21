@@ -17,6 +17,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
       tournamentId={tournament.id}
       role={user.role}
       initialData={tournament.form}
+      existingTeams={tournament.teams}
       extra={{
         createdAt: tournament.createdAt,
         updatedAt: tournament.updatedAt,

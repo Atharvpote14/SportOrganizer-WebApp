@@ -25,6 +25,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardTitle } from "@/components/ui/card"
 import TournamentCard from "@/components/features/tournaments/tournament-card"
 import type { TournamentCardProps } from "@/components/features/tournaments/tournament-card"
+import { MatchScoreCard } from "@/components/features/matches/match-score-card"
+import type { MatchScoreCardData } from "@/lib/matches"
 import { PageHeader } from "@/components/layout/page-header"
 import { StatusChip } from "@/components/ui/status-chip"
 import { RotatingRoleRing } from "@/components/ui/rotating-role-ring"
@@ -235,7 +237,15 @@ const fixtures = [
   { date: "Mar 19", time: "19:00", home: "Lakeview United", away: "Coastal FC", venue: "Sports Complex", status: "waiting" as const },
 ]
 
-export function HomeContent({ tournaments }: { tournaments: HomeTournament[] }) {
+export function HomeContent({
+  tournaments,
+  liveMatches = [],
+  upcomingMatches = [],
+}: {
+  tournaments: HomeTournament[]
+  liveMatches?: MatchScoreCardData[]
+  upcomingMatches?: MatchScoreCardData[]
+}) {
   const router = useRouter()
   const [heroVisible, setHeroVisible] = React.useState(false)
   const [timelineProgress, setTimelineProgress] = React.useState(0)
@@ -444,6 +454,46 @@ export function HomeContent({ tournaments }: { tournaments: HomeTournament[] }) 
           </svg>
         </div>
       </section>
+
+      {/* Live Scores */}
+      {(liveMatches.length > 0 || upcomingMatches.length > 0) && (
+        <section className="section bg-[var(--bgsunk)]" aria-labelledby="live-scores-heading">
+          <div className="container">
+            <PageHeader
+              title={liveMatches.length > 0 ? "Live Scores" : "Upcoming Matches"}
+              description={
+                liveMatches.length > 0
+                  ? "Scores update by themselves. Open a match to see the full scorecard."
+                  : "Next matches on the schedule. Open a match to see the full scorecard."
+              }
+              action={
+                liveMatches.length > 0 ? (
+                  <StatusChip status="ready" label={`${liveMatches.length} live now`} size="md" />
+                ) : undefined
+              }
+            />
+            {liveMatches.length > 0 && (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+                {liveMatches.map((match) => (
+                  <MatchScoreCard key={match.id} match={match} />
+                ))}
+              </div>
+            )}
+            {upcomingMatches.length > 0 && (
+              <div>
+                <h3 className="heading-3 mb-4">
+                  {liveMatches.length > 0 ? "Next up" : "Scheduled matches"}
+                </h3>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {upcomingMatches.map((match) => (
+                    <MatchScoreCard key={match.id} match={match} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Functional Timeline */}
       <section ref={timelineRef} className="section bg-[var(--surface)] relative" aria-labelledby="timeline-heading">

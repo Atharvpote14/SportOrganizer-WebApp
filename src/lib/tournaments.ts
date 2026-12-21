@@ -1,3 +1,8 @@
+export interface TournamentTeamInput {
+  name: string
+  shortName?: string
+}
+
 export interface TournamentFormInput {
   name: string
   shortName: string

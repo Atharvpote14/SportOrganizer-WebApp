@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
+  Activity,
   Trophy,
   Plus,
   Search,
@@ -196,6 +197,17 @@ export function TournamentsManager({ tournaments, role }: TournamentsManagerProp
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
                   <p className="caption text-[var(--text-muted)]">Venue: {tournament.location || "TBD"}</p>
                   <div className="flex items-center gap-2">
+                    {tournament.status === "IN_PROGRESS" && (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link
+                          href={`/tournaments/${tournament.id}/live`}
+                          aria-label={`Open live score for ${tournament.name}`}
+                        >
+                          <Activity className="w-4 h-4 mr-1" aria-hidden="true" />
+                          Live Score
+                        </Link>
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" asChild>
                       <Link href={`/tournaments/${tournament.id}`} aria-label={`View ${tournament.name}`}>
                         <Eye className="w-4 h-4" aria-hidden="true" />

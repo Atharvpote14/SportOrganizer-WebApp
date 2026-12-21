@@ -13,6 +13,7 @@ import {
   DollarSign,
   Hash,
   AlertTriangle,
+  Plus,
   Trash2,
   Image as ImageIcon,
   RotateCcw,
@@ -57,6 +58,7 @@ interface TournamentFormProps {
   tournamentId?: string
   role: string
   initialData?: TournamentFormInput
+  existingTeams?: Array<{ id: string; name: string; shortName: string | null }>
   extra?: {
     createdAt: string
     updatedAt: string
@@ -103,6 +105,7 @@ export default function TournamentForm({
   tournamentId,
   role,
   initialData,
+  existingTeams = [],
   extra,
 }: TournamentFormProps) {
   const router = useRouter()
@@ -115,6 +118,14 @@ export default function TournamentForm({
     ...(initialData ?? {}),
   })
   const [errors, setErrors] = React.useState<Record<string, string>>({})
+  const [newTeams, setNewTeams] = React.useState<Array<{ name: string; shortName: string }>>(
+    mode === "create"
+      ? [
+          { name: "", shortName: "" },
+          { name: "", shortName: "" },
+        ]
+      : []
+  )
   const [thumbError, setThumbError] = React.useState(false)
   const previewRef = React.useRef<HTMLDivElement>(null)
   const dragRef = React.useRef<{
@@ -175,6 +186,20 @@ export default function TournamentForm({
     }))
   }
 
+  const addTeamRow = () => {
+    setNewTeams((prev) => [...prev, { name: "", shortName: "" }])
+  }
+
+  const removeTeamRow = (index: number) => {
+    setNewTeams((prev) => prev.filter((_, i) => i !== index))
+    if (errors.teams) setErrors((prev) => ({ ...prev, teams: "" }))
+  }
+
+  const updateTeamRow = (index: number, field: "name" | "shortName", value: string) => {
+    setNewTeams((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)))
+    if (errors.teams) setErrors((prev) => ({ ...prev, teams: "" }))
+  }
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
     if (!formData.name.trim()) newErrors.name = "Tournament name is required"
@@ -209,6 +234,27 @@ export default function TournamentForm({
     ) {
       newErrors.registrationStart = "Registration must start before tournament starts"
     }
+
+    const seen = new Set(existingTeams.map((team) => team.name.trim().toLowerCase()))
+    const filledTeams = newTeams
+      .map((team) => ({ name: team.name.trim(), shortName: team.shortName.trim() }))
+      .filter((team) => team.name.length > 0)
+    for (const team of filledTeams) {
+      const key = team.name.toLowerCase()
+      if (seen.has(key)) {
+        newErrors.teams = `Team "${team.name}" is listed more than once`
+        break
+      }
+      seen.add(key)
+      if (team.name.length > 80) {
+        newErrors.teams = "Team name is too long"
+        break
+      }
+    }
+    if (!newErrors.teams && existingTeams.length + filledTeams.length > formData.maxTeams) {
+      newErrors.teams = `This tournament allows up to ${formData.maxTeams} teams`
+    }
+
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -244,10 +290,13 @@ export default function TournamentForm({
 
     setIsSubmitting(true)
     try {
+      const teamInputs = newTeams
+        .map((team) => ({ name: team.name.trim(), shortName: team.shortName.trim() }))
+        .filter((team) => team.name.length > 0)
       const result =
         isEdit && tournamentId
-          ? await updateTournament(tournamentId, formData)
-          : await createTournament(formData)
+          ? await updateTournament(tournamentId, formData, teamInputs)
+          : await createTournament(formData, teamInputs)
 
       if (!result.ok) {
         toast({ title: "Error", description: result.error, variant: "destructive" })
@@ -256,7 +305,10 @@ export default function TournamentForm({
 
       toast({
         title: isEdit ? "Tournament updated" : "Tournament created",
-        description: `${formData.name} has been ${isEdit ? "updated" : "created"} successfully.`,
+        description:
+          !isEdit && teamInputs.length > 0
+            ? `${formData.name} has been created with ${teamInputs.length} teams.`
+            : `${formData.name} has been ${isEdit ? "updated" : "created"} successfully.`,
       })
       router.push("/dashboard/tournaments")
       router.refresh()
@@ -729,6 +781,97 @@ export default function TournamentForm({
                   Require organizer approval for registrations
                 </Label>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Teams (VS Section) */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-[var(--ready)]" aria-hidden="true" />
+                Teams (VS Section)
+              </CardTitle>
+              <CardDescription>
+                Add team names now. They become teams in this tournament and can be chosen for matches (Team A vs Team B).
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {existingTeams.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">Teams already in this tournament</p>
+                  <div className="flex flex-wrap gap-2">
+                    {existingTeams.map((team) => (
+                      <span
+                        key={team.id}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bgsunk)] px-3 py-1 text-sm text-[var(--text-secondary)]"
+                      >
+                        {team.name}
+                        {team.shortName ? (
+                          <span className="text-xs text-[var(--text-muted)]">({team.shortName})</span>
+                        ) : null}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    To remove a team, open the Teams page for this tournament.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                {newTeams.map((team, index) => (
+                  <div
+                    key={index}
+                    className="grid gap-2 sm:grid-cols-[1fr_140px_auto] sm:items-center"
+                  >
+                    <Input
+                      aria-label={`Team ${index + 1} name`}
+                      value={team.name}
+                      onChange={(e) => updateTeamRow(index, "name", e.target.value)}
+                      placeholder="Team name, e.g., India"
+                      maxLength={80}
+                    />
+                    <Input
+                      aria-label={`Team ${index + 1} short name`}
+                      value={team.shortName}
+                      onChange={(e) => updateTeamRow(index, "shortName", e.target.value)}
+                      placeholder="Short name (IND)"
+                      maxLength={12}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-[var(--blocked)] hover:bg-[var(--blocked-10)]"
+                      onClick={() => removeTeamRow(index)}
+                      aria-label={`Remove team ${index + 1}`}
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              {errors.teams && (
+                <p className="text-sm text-[var(--blocked)]" role="alert">
+                  {errors.teams}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Button type="button" variant="outline" size="sm" onClick={addTeamRow}>
+                  <Plus className="w-4 h-4 mr-1" aria-hidden="true" />
+                  Add Team
+                </Button>
+                <span className="text-xs text-[var(--text-muted)]">
+                  {existingTeams.length +
+                    newTeams.filter((team) => team.name.trim().length > 0).length}
+                  /{formData.maxTeams} teams
+                </span>
+              </div>
+              <p className="text-xs text-[var(--text-muted)]">
+                Add at least 2 teams so you can create matches in the VS section. You can add more teams later.
+              </p>
             </CardContent>
           </Card>
 

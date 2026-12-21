@@ -61,6 +61,7 @@ export interface TournamentEditData {
   registrationsCount: number
   matchesCount: number
   form: TournamentFormInput
+  teams: Array<{ id: string; name: string; shortName: string | null }>
 }
 
 export async function getTournamentForEdit(id: string): Promise<TournamentEditData | null> {
@@ -68,6 +69,10 @@ export async function getTournamentForEdit(id: string): Promise<TournamentEditDa
     where: { id },
     include: {
       _count: { select: { registrations: true, matches: true } },
+      teams: {
+        orderBy: { name: "asc" },
+        select: { id: true, name: true, shortName: true },
+      },
     },
   })
 
@@ -114,6 +119,7 @@ export async function getTournamentForEdit(id: string): Promise<TournamentEditDa
     registrationsCount: t._count.registrations,
     matchesCount: t._count.matches,
     form,
+    teams: t.teams,
   }
 }
 

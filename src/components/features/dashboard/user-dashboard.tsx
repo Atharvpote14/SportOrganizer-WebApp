@@ -71,10 +71,10 @@ export function UserDashboard({ data }: { data: DashboardData }) {
           primary: true,
         },
         {
-          title: "Create a Team",
-          description: "Build your roster and invite teammates",
+          title: "View Teams",
+          description: "See teams and rosters for tournaments",
           icon: Users,
-          href: "/dashboard/teams/new",
+          href: "/dashboard/teams",
           primary: false,
         },
         {

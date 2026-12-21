@@ -11,8 +11,11 @@ type AllowedMatchStatus = (typeof ALLOWED_MATCH_STATUS)[number]
 
 function revalidateTournament(id: string) {
   revalidatePath(`/tournaments/${id}`)
+  revalidatePath(`/tournaments/${id}/live`)
   revalidatePath("/tournaments")
   revalidatePath("/dashboard/tournaments")
+  revalidatePath("/dashboard/matches")
+  revalidatePath("/matches")
   revalidatePath("/")
 }
 
@@ -58,6 +61,7 @@ export async function updateMatchScore(input: {
       },
     })
     revalidateTournament(match.tournamentId)
+    revalidatePath(`/matches/${match.id}`)
     return { ok: true }
   } catch (err) {
     console.error("[tournaments] Score update failed:", err)

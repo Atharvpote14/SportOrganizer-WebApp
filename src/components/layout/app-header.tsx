@@ -9,7 +9,7 @@ import { signIn, useSession } from "next-auth/react"
 const navLinks = [
   { href: "/tournaments", label: "Tournaments" },
   { href: "/teams", label: "Teams" },
-  { href: "/matches", label: "Matches" },
+  { href: "/matches", label: "Live Scores" },
 ]
 
 function SignedInUser({

@@ -50,8 +50,6 @@ const rolePermissions: Record<Role, Permission[]> = {
     "tournaments:read",
     "matches:read",
     "teams:read",
-    "teams:create",
-    "teams:update",
     "results:read",
     "standings:read",
     "announcements:read",

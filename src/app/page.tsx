@@ -1,10 +1,14 @@
 import { prisma } from "@/lib/prisma"
+import { getLiveScoresForHome } from "@/lib/queries/matches"
+import type { MatchScoreCardData } from "@/lib/matches"
 import { HomeContent, type HomeTournament } from "@/components/features/home/home-content"
 
 export const dynamic = "force-dynamic"
 
 export default async function HomePage() {
   let tournaments: HomeTournament[] = []
+  let liveMatches: MatchScoreCardData[] = []
+  let upcomingMatches: MatchScoreCardData[] = []
 
   try {
     const rows = await prisma.tournament.findMany({
@@ -53,5 +57,19 @@ export default async function HomePage() {
     console.error("[home] Failed to load upcoming tournaments from the database:", error)
   }
 
-  return <HomeContent tournaments={tournaments} />
+  try {
+    const scores = await getLiveScoresForHome()
+    liveMatches = scores.live
+    upcomingMatches = scores.upcoming
+  } catch (error) {
+    console.error("[home] Failed to load live scores from the database:", error)
+  }
+
+  return (
+    <HomeContent
+      tournaments={tournaments}
+      liveMatches={liveMatches}
+      upcomingMatches={upcomingMatches}
+    />
+  )
 }

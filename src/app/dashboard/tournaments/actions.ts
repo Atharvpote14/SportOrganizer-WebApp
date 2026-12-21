@@ -13,6 +13,7 @@ import {
   isValidImageUrl,
   type TournamentActionResult,
   type TournamentFormInput,
+  type TournamentTeamInput,
 } from "@/lib/tournaments"
 
 function parseDateOnly(value: string): Date | null {
@@ -146,26 +147,76 @@ function toData(input: TournamentFormInput) {
   }
 }
 
+interface CleanTeam {
+  name: string
+  shortName: string | null
+}
+
+function cleanTeams(
+  teams: TournamentTeamInput[] | undefined,
+  existingNames: string[] = []
+): { teams: CleanTeam[]; error: string | null } {
+  const list: CleanTeam[] = (teams ?? [])
+    .map((team) => ({
+      name: (team?.name ?? "").trim(),
+      shortName: (team?.shortName ?? "").trim().slice(0, 12) || null,
+    }))
+    .filter((team) => team.name.length > 0)
+
+  const seen = new Set(existingNames.map((name) => name.trim().toLowerCase()))
+  for (const team of list) {
+    if (team.name.length > 80) return { teams: [], error: "Team name is too long" }
+    const key = team.name.toLowerCase()
+    if (seen.has(key)) {
+      return { teams: [], error: `Team "${team.name}" is listed more than once` }
+    }
+    seen.add(key)
+  }
+
+  return { teams: list, error: null }
+}
+
 function revalidateTournaments(id?: string) {
   revalidatePath("/dashboard/tournaments")
   revalidatePath("/dashboard")
   revalidatePath("/tournaments")
+  revalidatePath("/matches")
   revalidatePath("/")
-  if (id) revalidatePath(`/tournaments/${id}`)
+  if (id) {
+    revalidatePath(`/tournaments/${id}`)
+    revalidatePath(`/tournaments/${id}/live`)
+  }
 }
 
 export async function createTournament(
-  input: TournamentFormInput
+  input: TournamentFormInput,
+  teams: TournamentTeamInput[] = []
 ): Promise<TournamentActionResult> {
   await requireRole("ORGANIZER", "/dashboard/tournaments/new")
 
   const error = validateInput(input)
   if (error) return { ok: false, error }
 
+  const cleaned = cleanTeams(teams)
+  if (cleaned.error) return { ok: false, error: cleaned.error }
+  if (cleaned.teams.length > Math.floor(input.maxTeams)) {
+    return { ok: false, error: `This tournament allows up to ${Math.floor(input.maxTeams)} teams` }
+  }
+
   try {
     const slug = await uniqueSlug(input.name)
+    const teamData = cleaned.teams.map((team) => ({
+      name: team.name,
+      shortName: team.shortName,
+      status: "APPROVED" as const,
+      maxPlayers: Math.floor(input.maxPlayersPerTeam),
+    }))
     const tournament = await prisma.tournament.create({
-      data: { ...toData(input), slug },
+      data: {
+        ...toData(input),
+        slug,
+        teams: teamData.length > 0 ? { create: teamData } : undefined,
+      },
       select: { id: true },
     })
     revalidateTournaments()
@@ -178,7 +229,8 @@ export async function createTournament(
 
 export async function updateTournament(
   id: string,
-  input: TournamentFormInput
+  input: TournamentFormInput,
+  newTeams: TournamentTeamInput[] = []
 ): Promise<TournamentActionResult> {
   await requireRole("ORGANIZER", `/dashboard/tournaments/${id}/edit`)
 
@@ -188,18 +240,36 @@ export async function updateTournament(
   try {
     const existing = await prisma.tournament.findUnique({
       where: { id },
-      select: { id: true, name: true, slug: true },
+      select: { id: true, name: true, slug: true, teams: { select: { name: true } } },
     })
     if (!existing) return { ok: false, error: "Tournament not found" }
+
+    const existingNames = existing.teams.map((team) => team.name)
+    const cleaned = cleanTeams(newTeams, existingNames)
+    if (cleaned.error) return { ok: false, error: cleaned.error }
+    if (existingNames.length + cleaned.teams.length > Math.floor(input.maxTeams)) {
+      return { ok: false, error: `This tournament allows up to ${Math.floor(input.maxTeams)} teams` }
+    }
 
     const slug =
       existing.name === input.name.trim() ? existing.slug : await uniqueSlug(input.name, id)
 
+    const teamData = cleaned.teams.map((team) => ({
+      name: team.name,
+      shortName: team.shortName,
+      status: "APPROVED" as const,
+      maxPlayers: Math.floor(input.maxPlayersPerTeam),
+    }))
+
     await prisma.tournament.update({
       where: { id },
-      data: { ...toData(input), slug },
+      data: {
+        ...toData(input),
+        slug,
+        teams: teamData.length > 0 ? { create: teamData } : undefined,
+      },
     })
-    revalidateTournaments()
+    revalidateTournaments(id)
     revalidatePath(`/dashboard/tournaments/${id}/edit`)
     return { ok: true, id }
   } catch (err) {

@@ -11,8 +11,8 @@ import {
   Trophy,
   Activity,
   Plus,
-  Save,
   Clock,
+  ExternalLink,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -20,17 +20,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { StatusChip } from "@/components/ui/status-chip"
 import { toast } from "@/components/ui/use-toast"
-import { MATCH_STATUS_OPTIONS } from "@/lib/tournaments"
-import type {
-  TournamentDetailData,
-  TournamentDetailMatch,
-} from "@/lib/queries/tournaments"
+import type { TournamentDetailData } from "@/lib/queries/tournaments"
 import {
   addTournamentTeam,
   createMatch,
-  updateMatchScore,
 } from "@/app/tournaments/actions"
 import { TournamentThumbnail } from "@/components/features/tournaments/tournament-thumbnail"
+import { MatchScoreEditor } from "@/components/features/matches/match-score-editor"
 
 type ChipVariant = "ready" | "waiting" | "warn" | "info" | "blocked" | "text-muted"
 
@@ -87,120 +83,6 @@ function TeamBadge({ name, logo }: { name: string; logo: string | null }) {
     <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bgsunk)] text-xs font-bold text-[var(--text-secondary)]">
       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : initials}
     </span>
-  )
-}
-
-function MatchScoreEditor({ match }: { match: TournamentDetailMatch }) {
-  const router = useRouter()
-  const [open, setOpen] = React.useState(false)
-  const [homeScore, setHomeScore] = React.useState(match.homeScore === null ? "" : String(match.homeScore))
-  const [awayScore, setAwayScore] = React.useState(match.awayScore === null ? "" : String(match.awayScore))
-  const [status, setStatus] = React.useState(match.status)
-  const [saving, setSaving] = React.useState(false)
-
-  React.useEffect(() => {
-    if (open) return
-    setHomeScore(match.homeScore === null ? "" : String(match.homeScore))
-    setAwayScore(match.awayScore === null ? "" : String(match.awayScore))
-    setStatus(match.status)
-  }, [match.homeScore, match.awayScore, match.status, open])
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const toScore = (value: string) => (value.trim() === "" ? null : Number(value))
-    setSaving(true)
-    try {
-      const result = await updateMatchScore({
-        matchId: match.id,
-        homeScore: toScore(homeScore),
-        awayScore: toScore(awayScore),
-        status,
-      })
-      if (!result.ok) {
-        toast({ title: "Error", description: result.error, variant: "destructive" })
-        return
-      }
-      toast({
-        title: "Score saved",
-        description: `${match.homeTeamName} vs ${match.awayTeamName} updated.`,
-      })
-      setOpen(false)
-      router.refresh()
-    } catch (err) {
-      console.error("[tournaments] Save score failed:", err)
-      toast({ title: "Error", description: "Could not save the score. Please try again.", variant: "destructive" })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  if (!open) {
-    return (
-      <div className="pt-3 border-t border-[var(--border)] flex justify-end">
-        <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-          <Activity className="w-4 h-4 mr-1" aria-hidden="true" />
-          Update score
-        </Button>
-      </div>
-    )
-  }
-
-  return (
-    <form onSubmit={handleSave} className="pt-3 border-t border-[var(--border)] space-y-3">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-        <div>
-          <Label htmlFor={`home-score-${match.id}`}>{match.homeTeamName} score</Label>
-          <Input
-            id={`home-score-${match.id}`}
-            type="number"
-            min={0}
-            step={1}
-            value={homeScore}
-            onChange={(e) => setHomeScore(e.target.value)}
-            placeholder="0"
-          />
-        </div>
-        <div>
-          <Label htmlFor={`away-score-${match.id}`}>{match.awayTeamName} score</Label>
-          <Input
-            id={`away-score-${match.id}`}
-            type="number"
-            min={0}
-            step={1}
-            value={awayScore}
-            onChange={(e) => setAwayScore(e.target.value)}
-            placeholder="0"
-          />
-        </div>
-        <div>
-          <Label htmlFor={`match-status-${match.id}`}>Match status</Label>
-          <select
-            id={`match-status-${match.id}`}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className={selectClass}
-          >
-            {MATCH_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex gap-2">
-          <Button type="submit" size="sm" disabled={saving}>
-            <Save className="w-4 h-4 mr-1" aria-hidden="true" />
-            {saving ? "Saving..." : "Save"}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)} disabled={saving}>
-            Cancel
-          </Button>
-        </div>
-      </div>
-      <p className="text-xs text-[var(--text-muted)]">
-        Set status to Live and save to show the score to everyone. Live and Completed matches need both scores.
-      </p>
-    </form>
   )
 }
 
@@ -313,13 +195,21 @@ export function TournamentDetail({
   return (
     <div className="section bg-[var(--bgsunk)]">
       <div className="container space-y-6">
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link href="/tournaments">
               <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
               Back to Tournaments
             </Link>
           </Button>
+          {tournament.status === "IN_PROGRESS" && (
+            <Button size="sm" asChild>
+              <Link href={`/tournaments/${tournament.id}/live`}>
+                <Activity className="w-4 h-4 mr-2" aria-hidden="true" />
+                Live Score
+              </Link>
+            </Button>
+          )}
         </div>
 
         {/* Hero */}
@@ -582,7 +472,15 @@ export function TournamentDetail({
                             </span>
                           )}
                         </div>
-                        <StatusChip status={matchStatus.status} label={matchStatus.label} size="sm" />
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" asChild>
+                            <Link href={`/matches/${match.id}`}>
+                              <ExternalLink className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+                              Scorecard
+                            </Link>
+                          </Button>
+                          <StatusChip status={matchStatus.status} label={matchStatus.label} size="sm" />
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
