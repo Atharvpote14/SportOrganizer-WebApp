@@ -59,6 +59,10 @@ const emptyForm: MatchFormInput = {
   status: "SCHEDULED",
   homeScore: null,
   awayScore: null,
+  homeScoreDetail: "",
+  awayScoreDetail: "",
+  resultText: "",
+  resultInfo: "",
   notes: "",
 }
 
@@ -129,6 +133,18 @@ export default function MatchForm({ mode, matchId, role, options, initialData }:
     if (formData.venue.trim().length > 120) newErrors.venue = "Venue must be 120 characters or less"
     if (formData.round.trim().length > 60) newErrors.round = "Round must be 60 characters or less"
     if (formData.notes.trim().length > 1000) newErrors.notes = "Notes must be 1000 characters or less"
+    if (formData.homeScoreDetail.trim().length > 24) {
+      newErrors.homeScoreDetail = "Home detail must be 24 characters or less"
+    }
+    if (formData.awayScoreDetail.trim().length > 24) {
+      newErrors.awayScoreDetail = "Away detail must be 24 characters or less"
+    }
+    if (formData.resultText.trim().length > 160) {
+      newErrors.resultText = "Result line must be 160 characters or less"
+    }
+    if (formData.resultInfo.trim().length > 160) {
+      newErrors.resultInfo = "Match info line must be 160 characters or less"
+    }
     if (formData.homeScore !== null && (!Number.isInteger(formData.homeScore) || formData.homeScore < 0)) {
       newErrors.homeScore = "Score must be a whole number of 0 or more"
     }
@@ -155,6 +171,10 @@ export default function MatchForm({ mode, matchId, role, options, initialData }:
         ...formData,
         venue: formData.venue.trim(),
         round: formData.round.trim(),
+        homeScoreDetail: formData.homeScoreDetail.trim(),
+        awayScoreDetail: formData.awayScoreDetail.trim(),
+        resultText: formData.resultText.trim(),
+        resultInfo: formData.resultInfo.trim(),
         notes: formData.notes.trim(),
       }
       const result =
@@ -396,62 +416,137 @@ export default function MatchForm({ mode, matchId, role, options, initialData }:
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-[1fr_1.2fr] gap-3">
+                  <div>
+                    <Label htmlFor="homeScore">Home Score</Label>
+                    <Input
+                      id="homeScore"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={formData.homeScore === null ? "" : String(formData.homeScore)}
+                      onChange={(e) => handleScoreChange("homeScore", e.target.value)}
+                      placeholder="-"
+                      className={cn(errors.homeScore && "border-[var(--blocked)]")}
+                      aria-invalid={!!errors.homeScore}
+                    />
+                    {errors.homeScore && (
+                      <p className="text-sm text-[var(--blocked)] mt-1">{errors.homeScore}</p>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="homeScoreDetail">Home detail</Label>
+                    <Input
+                      id="homeScoreDetail"
+                      value={formData.homeScoreDetail}
+                      onChange={(e) => {
+                        setFormData((prev) => ({ ...prev, homeScoreDetail: e.target.value }))
+                        clearError("homeScoreDetail")
+                      }}
+                      placeholder="e.g., 42.1"
+                      maxLength={24}
+                      className={cn(errors.homeScoreDetail && "border-[var(--blocked)]")}
+                    />
+                    {errors.homeScoreDetail && (
+                      <p className="text-sm text-[var(--blocked)] mt-1">{errors.homeScoreDetail}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="grid grid-cols-[1fr_1.2fr] gap-3">
+                  <div>
+                    <Label htmlFor="awayScore">Away Score</Label>
+                    <Input
+                      id="awayScore"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={formData.awayScore === null ? "" : String(formData.awayScore)}
+                      onChange={(e) => handleScoreChange("awayScore", e.target.value)}
+                      placeholder="-"
+                      className={cn(errors.awayScore && "border-[var(--blocked)]")}
+                      aria-invalid={!!errors.awayScore}
+                    />
+                    {errors.awayScore && (
+                      <p className="text-sm text-[var(--blocked)] mt-1">{errors.awayScore}</p>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="awayScoreDetail">Away detail</Label>
+                    <Input
+                      id="awayScoreDetail"
+                      value={formData.awayScoreDetail}
+                      onChange={(e) => {
+                        setFormData((prev) => ({ ...prev, awayScoreDetail: e.target.value }))
+                        clearError("awayScoreDetail")
+                      }}
+                      placeholder="e.g., 48.1"
+                      maxLength={24}
+                      className={cn(errors.awayScoreDetail && "border-[var(--blocked)]")}
+                    />
+                    {errors.awayScoreDetail && (
+                      <p className="text-sm text-[var(--blocked)] mt-1">{errors.awayScoreDetail}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="status">Status *</Label>
+                <Select
+                  value={formData.status}
+                  onValueChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
+                >
+                  <SelectTrigger id="status">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MATCH_STATUS_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="homeScore">Home Score</Label>
+                  <Label htmlFor="resultText">Result line</Label>
                   <Input
-                    id="homeScore"
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={formData.homeScore === null ? "" : String(formData.homeScore)}
-                    onChange={(e) => handleScoreChange("homeScore", e.target.value)}
-                    placeholder="-"
-                    className={cn(errors.homeScore && "border-[var(--blocked)]")}
-                    aria-invalid={!!errors.homeScore}
+                    id="resultText"
+                    value={formData.resultText}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, resultText: e.target.value }))
+                      clearError("resultText")
+                    }}
+                    placeholder="e.g., IND won by 22 runs"
+                    maxLength={160}
+                    className={cn(errors.resultText && "border-[var(--blocked)]")}
                   />
-                  {errors.homeScore && (
-                    <p className="text-sm text-[var(--blocked)] mt-1">{errors.homeScore}</p>
+                  {errors.resultText && (
+                    <p className="text-sm text-[var(--blocked)] mt-1">{errors.resultText}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="awayScore">Away Score</Label>
+                  <Label htmlFor="resultInfo">Match info line</Label>
                   <Input
-                    id="awayScore"
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={formData.awayScore === null ? "" : String(formData.awayScore)}
-                    onChange={(e) => handleScoreChange("awayScore", e.target.value)}
-                    placeholder="-"
-                    className={cn(errors.awayScore && "border-[var(--blocked)]")}
-                    aria-invalid={!!errors.awayScore}
+                    id="resultInfo"
+                    value={formData.resultInfo}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, resultInfo: e.target.value }))
+                      clearError("resultInfo")
+                    }}
+                    placeholder="e.g., ODI 5 of 5 (IND wins 3-1)"
+                    maxLength={160}
+                    className={cn(errors.resultInfo && "border-[var(--blocked)]")}
                   />
-                  {errors.awayScore && (
-                    <p className="text-sm text-[var(--blocked)] mt-1">{errors.awayScore}</p>
+                  {errors.resultInfo && (
+                    <p className="text-sm text-[var(--blocked)] mt-1">{errors.resultInfo}</p>
                   )}
-                </div>
-                <div>
-                  <Label htmlFor="status">Status *</Label>
-                  <Select
-                    value={formData.status}
-                    onValueChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
-                  >
-                    <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {MATCH_STATUS_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
               <p className="text-sm text-[var(--text-muted)]">
                 Live and Completed matches need both scores. Leave scores empty for a scheduled match.
+                The result line and match info line show under the scores on the live score card.
               </p>
               <div>
                 <Label htmlFor="notes">Notes</Label>
@@ -549,9 +644,16 @@ export default function MatchForm({ mode, matchId, role, options, initialData }:
                       {homeTeam?.name ?? "Home Team"}
                     </span>
                   </div>
-                  <span className="font-heading text-xl font-bold tabular-nums text-[var(--text-primary)]">
-                    {hasBothScores ? formData.homeScore : "—"}
-                  </span>
+                  <div className="text-right">
+                    <span className="block font-heading text-xl font-bold tabular-nums text-[var(--text-primary)]">
+                      {hasBothScores ? formData.homeScore : "—"}
+                    </span>
+                    {hasBothScores && formData.homeScoreDetail.trim() && (
+                      <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                        ({formData.homeScoreDetail.trim()})
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
@@ -560,11 +662,30 @@ export default function MatchForm({ mode, matchId, role, options, initialData }:
                       {awayTeam?.name ?? "Away Team"}
                     </span>
                   </div>
-                  <span className="font-heading text-xl font-bold tabular-nums text-[var(--text-primary)]">
-                    {hasBothScores ? formData.awayScore : "—"}
-                  </span>
+                  <div className="text-right">
+                    <span className="block font-heading text-xl font-bold tabular-nums text-[var(--text-primary)]">
+                      {hasBothScores ? formData.awayScore : "—"}
+                    </span>
+                    {hasBothScores && formData.awayScoreDetail.trim() && (
+                      <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                        ({formData.awayScoreDetail.trim()})
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
+              {(formData.resultText.trim() || formData.resultInfo.trim()) && (
+                <div className="space-y-0.5 text-center">
+                  {formData.resultText.trim() && (
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
+                      {formData.resultText.trim()}
+                    </p>
+                  )}
+                  {formData.resultInfo.trim() && (
+                    <p className="caption text-[var(--text-muted)]">{formData.resultInfo.trim()}</p>
+                  )}
+                </div>
+              )}
               <div className="space-y-1 border-t border-[var(--border)] pt-3 text-sm text-[var(--text-muted)]">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" aria-hidden="true" />

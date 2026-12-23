@@ -14,6 +14,7 @@ import {
   formatMatchDateTime,
   formatMatchDay,
   formatMatchTime,
+  formatScoreDetail,
   matchHasScore,
   matchResultText,
   matchWinner,
@@ -32,7 +33,7 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
 
   // Scores update by themselves while the page is open.
   React.useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), 8000)
+    const interval = window.setInterval(() => router.refresh(), 3000)
     return () => window.clearInterval(interval)
   }, [router])
 
@@ -47,7 +48,8 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
     name: string,
     shortName: string | null,
     logo: string | null,
-    score: number | null
+    score: number | null,
+    detail: string | null
   ) => (
     <div
       className={cn(
@@ -69,14 +71,21 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
         </div>
       </div>
       {hasScore ? (
-        <span
-          className={cn(
-            "font-heading text-4xl font-extrabold leading-none tabular-nums sm:text-5xl",
-            winner === side ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
+        <div className="text-right">
+          <span
+            className={cn(
+              "block font-heading text-4xl font-extrabold leading-none tabular-nums sm:text-5xl",
+              winner === side ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
+            )}
+          >
+            {score}
+          </span>
+          {formatScoreDetail(detail) && (
+            <span className="mt-1 block text-sm tabular-nums text-[var(--text-secondary)]">
+              {formatScoreDetail(detail)}
+            </span>
           )}
-        >
-          {score}
-        </span>
+        </div>
       ) : (
         <span className="font-mono text-sm font-bold text-[var(--text-muted)]">—</span>
       )}
@@ -129,7 +138,7 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
             </div>
             <div className="flex items-center gap-2">
               <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
-                Updates automatically every 8 seconds
+                Updates automatically every 3 seconds
               </span>
               <StatusChip status={chip.status} label={chip.label} size="sm" />
             </div>
@@ -143,7 +152,14 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
             </h1>
 
             <div className="mx-auto max-w-2xl space-y-3">
-              {scoreTeamRow("home", match.homeTeamName, match.homeTeamShortName, match.homeTeamLogo, match.homeScore)}
+              {scoreTeamRow(
+                "home",
+                match.homeTeamName,
+                match.homeTeamShortName,
+                match.homeTeamLogo,
+                match.homeScore,
+                match.homeScoreDetail
+              )}
 
               <div className="flex items-center gap-3" aria-hidden="true">
                 <span className="h-px flex-1 bg-[var(--border)]" />
@@ -153,7 +169,14 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
                 <span className="h-px flex-1 bg-[var(--border)]" />
               </div>
 
-              {scoreTeamRow("away", match.awayTeamName, match.awayTeamShortName, match.awayTeamLogo, match.awayScore)}
+              {scoreTeamRow(
+                "away",
+                match.awayTeamName,
+                match.awayTeamShortName,
+                match.awayTeamLogo,
+                match.awayScore,
+                match.awayScoreDetail
+              )}
             </div>
 
             {/* Result line */}
@@ -177,6 +200,9 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
                 <p className="font-heading text-base font-semibold text-[var(--text-secondary)] sm:text-lg">
                   Match starts at {formatMatchTime(match.date)} on {formatMatchDay(match.date)}
                 </p>
+              )}
+              {match.resultInfo?.trim() && (
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">{match.resultInfo.trim()}</p>
               )}
             </div>
 
@@ -267,14 +293,11 @@ export function MatchDetail({ match, canManage }: MatchDetailProps) {
                 <CardHeader>
                   <CardTitle className="text-lg">Scorekeeper</CardTitle>
                   <CardDescription>
-                    Set the score and status. Everyone sees the change on this page.
+                    Tap a score button. The change shows on this page for everyone at once.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <MatchScoreEditor
-                    match={match as MatchScoreCardData}
-                    defaultOpen
-                  />
+                  <MatchScoreEditor match={match as MatchScoreCardData} />
                 </CardContent>
               </Card>
             ) : (

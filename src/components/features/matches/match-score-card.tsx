@@ -1,11 +1,13 @@
 import Link from "next/link"
-import { Calendar, MapPin } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { StatusChip } from "@/components/ui/status-chip"
 import { TeamBadge } from "@/components/features/matches/team-badge"
+import { MatchEventPopup } from "@/components/features/matches/match-event-popup"
 import {
   MATCH_STATUS_CHIP,
-  formatMatchDateTime,
+  formatMatchShortDate,
+  formatMatchTime,
+  formatScoreDetail,
   matchHasScore,
   matchResultText,
   matchWinner,
@@ -15,8 +17,8 @@ import { cn } from "@/lib/utils"
 
 /**
  * Scoreboard card in the style of a live match score:
- * "Team A 2 - 1 Team B" with both team names and the score on one card.
- * It links to the full scorecard page.
+ * date at top, team logos and names on the sides, scores with overs in the middle,
+ * and the result and match info lines at the bottom. It links to the full scorecard page.
  */
 export function MatchScoreCard({
   match,
@@ -30,6 +32,20 @@ export function MatchScoreCard({
   const winner = matchWinner(match)
   const resultText = matchResultText(match)
   const isLive = match.status === "LIVE"
+  const homeDetail = formatScoreDetail(match.homeScoreDetail)
+  const awayDetail = formatScoreDetail(match.awayScoreDetail)
+
+  const mainLine =
+    resultText ?? (isLive ? "Live now" : match.status === "SCHEDULED" ? `Starts at ${formatMatchTime(match.date)}` : null)
+  const infoLine =
+    match.resultInfo?.trim() ||
+    [
+      showTournament ? match.tournamentName : match.sportLabel,
+      match.round,
+      match.venue,
+    ]
+      .filter(Boolean)
+      .join(" · ")
 
   return (
     <Link
@@ -39,127 +55,95 @@ export function MatchScoreCard({
     >
       <Card
         className={cn(
-          "card-hover h-full overflow-hidden transition-colors",
+          "card-hover relative h-full overflow-hidden transition-colors",
           isLive && "border-[var(--ready)]"
         )}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bgsunk)] px-4 py-2.5">
-          <div className="min-w-0">
-            {showTournament && (
-              <p className="truncate text-xs font-medium text-[var(--text-secondary)]">
-                {match.tournamentName}
+        <MatchEventPopup text={match.lastEventText} at={match.lastEventAt} />
+        <div className="flex h-full flex-col p-4 sm:p-5">
+          {/* Date and status */}
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
+              {formatMatchShortDate(match.date)}
+            </span>
+            <StatusChip status={chip.status} label={chip.label} size="sm" />
+          </div>
+
+          {/* Teams and scores */}
+          <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] items-start gap-x-2 sm:gap-x-3">
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <TeamBadge
+                name={match.homeTeamName}
+                logo={match.homeTeamLogo}
+                size="xl"
+                className="h-14 w-14 rounded-2xl sm:h-16 sm:w-16"
+              />
+              <p className="mt-2.5 w-full truncate font-heading text-xs font-semibold text-[var(--text-primary)] sm:text-base">
+                {match.homeTeamName}
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center pt-1.5 sm:pt-2">
+              <span
+                className={cn(
+                  "font-heading text-2xl font-bold leading-none tabular-nums sm:text-3xl",
+                  winner === "home" ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
+                )}
+              >
+                {hasScore ? match.homeScore : "—"}
+              </span>
+              <span className="mt-1.5 h-4 text-xs leading-4 tabular-nums text-[var(--text-secondary)]">
+                {hasScore && homeDetail ? homeDetail : ""}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center pt-1.5 sm:pt-2">
+              <span
+                className={cn(
+                  "font-heading text-2xl font-bold leading-none tabular-nums sm:text-3xl",
+                  winner === "away" ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
+                )}
+              >
+                {hasScore ? match.awayScore : "—"}
+              </span>
+              <span className="mt-1.5 h-4 text-xs leading-4 tabular-nums text-[var(--text-secondary)]">
+                {hasScore && awayDetail ? awayDetail : ""}
+              </span>
+            </div>
+
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <TeamBadge
+                name={match.awayTeamName}
+                logo={match.awayTeamLogo}
+                size="xl"
+                className="h-14 w-14 rounded-2xl sm:h-16 sm:w-16"
+              />
+              <p className="mt-2.5 w-full truncate font-heading text-xs font-semibold text-[var(--text-primary)] sm:text-base">
+                {match.awayTeamName}
+              </p>
+            </div>
+          </div>
+
+          {/* Result and match info */}
+          <div className="mt-5 space-y-1 text-center">
+            {mainLine && (
+              <p
+                className={cn(
+                  "text-sm font-semibold sm:text-[15px]",
+                  isLive || winner ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
+                )}
+              >
+                {isLive && (
+                  <span
+                    className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--ready)] align-middle animate-pulse"
+                    aria-hidden="true"
+                  />
+                )}
+                {mainLine}
               </p>
             )}
-            <p className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {[match.sportLabel, match.round].filter(Boolean).join(" · ")}
-            </p>
-          </div>
-          <StatusChip status={chip.status} label={chip.label} size="sm" />
-        </div>
-
-        <div className="space-y-4 p-4">
-          {/* Title like "IND vs PAK" */}
-          <p className="text-center font-heading text-base font-semibold text-[var(--text-primary)]">
-            <span className="uppercase">
-              {match.homeTeamShortName || match.homeTeamName}
-            </span>
-            <span className="mx-2 font-normal text-[var(--text-muted)]">vs</span>
-            <span className="uppercase">
-              {match.awayTeamShortName || match.awayTeamName}
-            </span>
-          </p>
-
-          {/* Team rows with scores */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <TeamBadge name={match.homeTeamName} logo={match.homeTeamLogo} size="md" />
-                <div className="min-w-0">
-                  <p className="truncate font-heading text-sm font-semibold text-[var(--text-primary)]">
-                    {match.homeTeamName}
-                  </p>
-                  {match.homeTeamShortName && (
-                    <p className="caption uppercase text-[var(--text-muted)]">{match.homeTeamShortName}</p>
-                  )}
-                </div>
-              </div>
-              {hasScore && (
-                <span
-                  className={cn(
-                    "font-heading text-2xl font-extrabold tabular-nums",
-                    winner === "home" ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
-                  )}
-                >
-                  {match.homeScore}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2" aria-hidden="true">
-              <span className="h-px flex-1 bg-[var(--border)]" />
-              {!hasScore && (
-                <span className="rounded-full border border-[var(--border)] bg-[var(--bgsunk)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--text-muted)]">
-                  VS
-                </span>
-              )}
-              <span className="h-px flex-1 bg-[var(--border)]" />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <TeamBadge name={match.awayTeamName} logo={match.awayTeamLogo} size="md" />
-                <div className="min-w-0">
-                  <p className="truncate font-heading text-sm font-semibold text-[var(--text-primary)]">
-                    {match.awayTeamName}
-                  </p>
-                  {match.awayTeamShortName && (
-                    <p className="caption uppercase text-[var(--text-muted)]">{match.awayTeamShortName}</p>
-                  )}
-                </div>
-              </div>
-              {hasScore && (
-                <span
-                  className={cn(
-                    "font-heading text-2xl font-extrabold tabular-nums",
-                    winner === "away" ? "text-[var(--ready)]" : "text-[var(--text-primary)]"
-                  )}
-                >
-                  {match.awayScore}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Result line */}
-          {(resultText || isLive) && (
-            <p
-              className={cn(
-                "text-center text-sm font-medium",
-                winner ? "text-[var(--ready)]" : isLive ? "text-[var(--ready)]" : "text-[var(--text-secondary)]"
-              )}
-            >
-              {isLive && (
-                <span
-                  className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--ready)] align-middle animate-pulse"
-                  aria-hidden="true"
-                />
-              )}
-              {resultText}
-            </p>
-          )}
-
-          {/* Time and venue */}
-          <div className="space-y-1 border-t border-[var(--border)] pt-3 text-center">
-            <p className="caption flex items-center justify-center gap-1 text-[var(--text-secondary)]">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatMatchDateTime(match.date)}
-            </p>
-            {match.venue && (
-              <p className="caption flex items-center justify-center gap-1 text-[var(--text-muted)]">
-                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                {match.venue}
-              </p>
+            {infoLine && (
+              <p className="truncate text-xs text-[var(--text-secondary)] sm:text-sm">{infoLine}</p>
             )}
           </div>
         </div>

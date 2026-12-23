@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import type { MatchScoreCardData } from "@/lib/matches"
 import {
   DB_TO_FORMAT,
   DB_TO_SPORT,
@@ -123,21 +124,7 @@ export async function getTournamentForEdit(id: string): Promise<TournamentEditDa
   }
 }
 
-export interface TournamentDetailMatch {
-  id: string
-  homeTeamId: string
-  awayTeamId: string
-  homeTeamName: string
-  awayTeamName: string
-  homeTeamLogo: string | null
-  awayTeamLogo: string | null
-  date: string
-  venue: string | null
-  round: string | null
-  status: string
-  homeScore: number | null
-  awayScore: number | null
-}
+export type TournamentDetailMatch = MatchScoreCardData
 
 export interface TournamentDetailTeam {
   id: string
@@ -187,8 +174,8 @@ export async function getTournamentDetail(id: string): Promise<TournamentDetailD
       matches: {
         orderBy: { date: "asc" },
         include: {
-          homeTeam: { select: { id: true, name: true, logo: true } },
-          awayTeam: { select: { id: true, name: true, logo: true } },
+          homeTeam: { select: { id: true, name: true, shortName: true, logo: true } },
+          awayTeam: { select: { id: true, name: true, shortName: true, logo: true } },
         },
       },
       _count: { select: { teams: true } },
@@ -227,18 +214,30 @@ export async function getTournamentDetail(id: string): Promise<TournamentDetailD
     contactPhone: t.contactPhone,
     matches: t.matches.map((m) => ({
       id: m.id,
-      homeTeamId: m.homeTeamId,
-      awayTeamId: m.awayTeamId,
-      homeTeamName: m.homeTeam.name,
-      awayTeamName: m.awayTeam.name,
-      homeTeamLogo: m.homeTeam.logo,
-      awayTeamLogo: m.awayTeam.logo,
-      date: m.date.toISOString(),
-      venue: m.venue,
+      tournamentId: t.id,
+      tournamentName: t.name,
+      sport: t.sport,
+      sportLabel: sportLabel(t.sport),
       round: m.round,
+      venue: m.venue,
+      date: m.date.toISOString(),
       status: m.status,
+      homeTeamId: m.homeTeamId,
+      homeTeamName: m.homeTeam.name,
+      homeTeamShortName: m.homeTeam.shortName,
+      homeTeamLogo: m.homeTeam.logo,
+      awayTeamId: m.awayTeamId,
+      awayTeamName: m.awayTeam.name,
+      awayTeamShortName: m.awayTeam.shortName,
+      awayTeamLogo: m.awayTeam.logo,
       homeScore: m.homeScore,
       awayScore: m.awayScore,
+      homeScoreDetail: m.homeScoreDetail,
+      awayScoreDetail: m.awayScoreDetail,
+      resultText: m.resultText,
+      resultInfo: m.resultInfo,
+      lastEventText: m.lastEventText,
+      lastEventAt: m.lastEventAt ? m.lastEventAt.toISOString() : null,
     })),
     teams: t.teams.map((team) => ({
       id: team.id,

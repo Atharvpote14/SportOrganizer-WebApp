@@ -266,7 +266,7 @@ export function HomeContent({
   React.useEffect(() => {
     const interval = window.setInterval(() => {
       router.refresh()
-    }, 15000)
+    }, 5000)
     return () => window.clearInterval(interval)
   }, [router])
 

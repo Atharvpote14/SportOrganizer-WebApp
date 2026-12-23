@@ -55,7 +55,7 @@ export function MatchesManager({ matches, role }: MatchesManagerProps) {
 
   // Keep live scores fresh while the dashboard is open.
   React.useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), 10000)
+    const interval = window.setInterval(() => router.refresh(), 5000)
     return () => window.clearInterval(interval)
   }, [router])
 
@@ -135,7 +135,7 @@ export function MatchesManager({ matches, role }: MatchesManagerProps) {
               <strong className="text-[var(--text-primary)]">
                 {liveCount} {liveCount === 1 ? "match is" : "matches are"} live now.
               </strong>{" "}
-              Scores refresh by themselves every 10 seconds.
+              Scores refresh by themselves every 5 seconds.
             </span>
           </CardContent>
         </Card>

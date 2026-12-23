@@ -21,6 +21,7 @@ function toCard(m: MatchWithTeams): MatchScoreCardData {
     id: m.id,
     tournamentId: m.tournament.id,
     tournamentName: m.tournament.name,
+    sport: m.tournament.sport,
     sportLabel: sportLabel(m.tournament.sport),
     round: m.round,
     venue: m.venue,
@@ -36,6 +37,12 @@ function toCard(m: MatchWithTeams): MatchScoreCardData {
     awayTeamLogo: m.awayTeam.logo,
     homeScore: m.homeScore,
     awayScore: m.awayScore,
+    homeScoreDetail: m.homeScoreDetail,
+    awayScoreDetail: m.awayScoreDetail,
+    resultText: m.resultText,
+    resultInfo: m.resultInfo,
+    lastEventText: m.lastEventText,
+    lastEventAt: m.lastEventAt ? m.lastEventAt.toISOString() : null,
   }
 }
 
@@ -114,6 +121,7 @@ export interface TournamentLiveData {
   venue: string | null
   isPublic: boolean
   teamsCount: number
+  teams: Array<{ id: string; name: string; shortName: string | null }>
   matches: MatchScoreCardData[]
 }
 
@@ -139,6 +147,10 @@ export async function getTournamentLiveData(
       venue: true,
       isPublic: true,
       _count: { select: { teams: true } },
+      teams: {
+        orderBy: { name: "asc" },
+        select: { id: true, name: true, shortName: true },
+      },
       matches: {
         include: cardInclude,
         orderBy: { date: "asc" },
@@ -165,6 +177,7 @@ export async function getTournamentLiveData(
     venue: t.venue,
     isPublic: t.isPublic,
     teamsCount: t._count.teams,
+    teams: t.teams,
     matches,
   }
 }
@@ -254,6 +267,10 @@ export async function getMatchForEdit(id: string): Promise<MatchEditData | null>
       status: true,
       homeScore: true,
       awayScore: true,
+      homeScoreDetail: true,
+      awayScoreDetail: true,
+      resultText: true,
+      resultInfo: true,
       notes: true,
     },
   })
@@ -272,6 +289,10 @@ export async function getMatchForEdit(id: string): Promise<MatchEditData | null>
       status: m.status,
       homeScore: m.homeScore,
       awayScore: m.awayScore,
+      homeScoreDetail: m.homeScoreDetail ?? "",
+      awayScoreDetail: m.awayScoreDetail ?? "",
+      resultText: m.resultText ?? "",
+      resultInfo: m.resultInfo ?? "",
       notes: m.notes ?? "",
     },
   }

@@ -27,6 +27,7 @@ import {
 } from "@/app/tournaments/actions"
 import { TournamentThumbnail } from "@/components/features/tournaments/tournament-thumbnail"
 import { MatchScoreEditor } from "@/components/features/matches/match-score-editor"
+import { MatchScoreCard } from "@/components/features/matches/match-score-card"
 
 type ChipVariant = "ready" | "waiting" | "warn" | "info" | "blocked" | "text-muted"
 
@@ -96,7 +97,7 @@ export function TournamentDetail({
   const router = useRouter()
 
   React.useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), 10000)
+    const interval = window.setInterval(() => router.refresh(), 4000)
     return () => window.clearInterval(interval)
   }, [router])
 
@@ -424,7 +425,7 @@ export function TournamentDetail({
                 Live Scores
               </h2>
               <p className="body-sm text-[var(--text-muted)]">
-                Scores update by themselves every 10 seconds.
+                Scores update by themselves every 4 seconds.
               </p>
             </div>
             {liveMatches > 0 && <StatusChip status="ready" label="Live now" size="md" />}
@@ -443,77 +444,13 @@ export function TournamentDetail({
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
-              {tournament.matches.map((match) => {
-                const matchStatus = MATCH_STATUS[match.status] ?? {
-                  label: match.status,
-                  status: "info" as ChipVariant,
-                }
-                const hasScore = match.homeScore !== null && match.awayScore !== null
-                return (
-                  <Card
-                    key={match.id}
-                    className={match.status === "LIVE" ? "border-[var(--ready)]" : undefined}
-                  >
-                    <CardContent className="p-4 space-y-4 pt-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
-                          {match.round && (
-                            <span className="font-mono uppercase tracking-[0.08em]">{match.round}</span>
-                          )}
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                            {formatDateTime(match.date)}
-                          </span>
-                          {match.venue && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                              {match.venue}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm" asChild>
-                            <Link href={`/matches/${match.id}`}>
-                              <ExternalLink className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
-                              Scorecard
-                            </Link>
-                          </Button>
-                          <StatusChip status={matchStatus.status} label={matchStatus.label} size="sm" />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <TeamBadge name={match.homeTeamName} logo={match.homeTeamLogo} />
-                          <span className="font-heading font-semibold text-[var(--text-primary)] truncate">
-                            {match.homeTeamName}
-                          </span>
-                        </div>
-                        <div className="text-center px-2">
-                          {hasScore ? (
-                            <span className="font-heading text-2xl font-bold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
-                              {match.homeScore}
-                              <span className="text-[var(--text-muted)] mx-1">-</span>
-                              {match.awayScore}
-                            </span>
-                          ) : (
-                            <span className="font-mono text-sm text-[var(--text-muted)]">VS</span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-end gap-3 min-w-0">
-                          <span className="font-heading font-semibold text-[var(--text-primary)] truncate text-right">
-                            {match.awayTeamName}
-                          </span>
-                          <TeamBadge name={match.awayTeamName} logo={match.awayTeamLogo} />
-                        </div>
-                      </div>
-
-                      {canManage && <MatchScoreEditor match={match} />}
-                    </CardContent>
-                  </Card>
-                )
-              })}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {tournament.matches.map((match) => (
+                <div key={match.id} className="space-y-3">
+                  <MatchScoreCard match={match} showTournament={false} />
+                  {canManage && <MatchScoreEditor match={match} />}
+                </div>
+              ))}
             </div>
           )}
         </section>

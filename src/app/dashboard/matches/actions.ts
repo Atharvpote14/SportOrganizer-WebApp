@@ -33,6 +33,10 @@ function validateInput(input: MatchFormInput): string | null {
       return "Enter both scores for a live or completed match"
     }
   }
+  if ((input.homeScoreDetail ?? "").trim().length > 24) return "Home score detail must be 24 characters or less"
+  if ((input.awayScoreDetail ?? "").trim().length > 24) return "Away score detail must be 24 characters or less"
+  if ((input.resultText ?? "").trim().length > 160) return "Result line must be 160 characters or less"
+  if ((input.resultInfo ?? "").trim().length > 160) return "Match info line must be 160 characters or less"
   if ((input.venue ?? "").trim().length > 120) return "Venue is too long"
   if ((input.round ?? "").trim().length > 60) return "Round is too long"
   if ((input.notes ?? "").trim().length > 1000) return "Notes are too long"
@@ -81,6 +85,10 @@ function toData(input: MatchFormInput) {
     status: input.status as MatchStatus,
     homeScore: input.homeScore,
     awayScore: input.awayScore,
+    homeScoreDetail: input.homeScoreDetail?.trim() || null,
+    awayScoreDetail: input.awayScoreDetail?.trim() || null,
+    resultText: input.resultText?.trim() || null,
+    resultInfo: input.resultInfo?.trim() || null,
     notes: input.notes?.trim() || null,
   }
 }

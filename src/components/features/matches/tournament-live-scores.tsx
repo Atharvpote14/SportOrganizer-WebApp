@@ -15,11 +15,15 @@ import {
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { StatusChip } from "@/components/ui/status-chip"
+import { toast } from "@/components/ui/use-toast"
 import { MatchScoreCard } from "@/components/features/matches/match-score-card"
 import { MatchScoreEditor } from "@/components/features/matches/match-score-editor"
-import { MATCH_STATUS_CHIP, formatMatchDateTime } from "@/lib/matches"
+import { MATCH_STATUS_CHIP, formatMatchDateTime, toIstDateTimeInput } from "@/lib/matches"
 import type { TournamentLiveData } from "@/lib/queries/matches"
+import { createMatch } from "@/app/tournaments/actions"
 
 type ChipVariant = "ready" | "waiting" | "warn" | "info" | "blocked" | "text-muted"
 
@@ -32,6 +36,155 @@ const TOURNAMENT_STATUS: Record<string, { label: string; status: ChipVariant }> 
   CANCELLED: { label: "Cancelled", status: "blocked" },
 }
 
+const selectClass =
+  "w-full min-h-[44px] bg-[var(--bgsunk)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ready)]"
+
+/** Quick form to add a match from the Scorekeeper panel. */
+function QuickMatchForm({
+  tournamentId,
+  teams,
+  onDone,
+}: {
+  tournamentId: string
+  teams: Array<{ id: string; name: string }>
+  onDone: () => void
+}) {
+  const router = useRouter()
+  const [homeTeamId, setHomeTeamId] = React.useState("")
+  const [awayTeamId, setAwayTeamId] = React.useState("")
+  const [date, setDate] = React.useState("")
+  const [venue, setVenue] = React.useState("")
+  const [round, setRound] = React.useState("")
+  const [saving, setSaving] = React.useState(false)
+
+  // Default to the current India time so the organizer can score right away.
+  React.useEffect(() => {
+    setDate(toIstDateTimeInput(new Date()))
+  }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!homeTeamId || !awayTeamId) {
+      toast({ title: "Select both teams", variant: "destructive" })
+      return
+    }
+    if (homeTeamId === awayTeamId) {
+      toast({ title: "Select two different teams", variant: "destructive" })
+      return
+    }
+    setSaving(true)
+    try {
+      const result = await createMatch({
+        tournamentId,
+        homeTeamId,
+        awayTeamId,
+        date,
+        venue,
+        round,
+      })
+      if (!result.ok) {
+        toast({ title: "Error", description: result.error, variant: "destructive" })
+        return
+      }
+      toast({ title: "Match added", description: "Score buttons are now below the match." })
+      onDone()
+      router.refresh()
+    } catch (err) {
+      console.error("[live] Add match failed:", err)
+      toast({ title: "Error", description: "Could not add the match. Please try again.", variant: "destructive" })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4"
+    >
+      <p className="font-heading text-sm font-semibold text-[var(--text-primary)]">
+        Add a match to score
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="quick-home-team">Home team</Label>
+          <select
+            id="quick-home-team"
+            value={homeTeamId}
+            onChange={(e) => setHomeTeamId(e.target.value)}
+            className={selectClass}
+          >
+            <option value="">Select home team</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="quick-away-team">Away team</Label>
+          <select
+            id="quick-away-team"
+            value={awayTeamId}
+            onChange={(e) => setAwayTeamId(e.target.value)}
+            className={selectClass}
+          >
+            <option value="">Select away team</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="quick-match-date">Date and time (IST)</Label>
+          <Input
+            id="quick-match-date"
+            type="datetime-local"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="quick-match-round">Round (optional)</Label>
+          <Input
+            id="quick-match-round"
+            value={round}
+            onChange={(e) => setRound(e.target.value)}
+            placeholder="e.g., Group A, Final"
+            maxLength={60}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="quick-match-venue">Venue (optional)</Label>
+          <Input
+            id="quick-match-venue"
+            value={venue}
+            onChange={(e) => setVenue(e.target.value)}
+            placeholder="e.g., Main Ground"
+            maxLength={120}
+          />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={saving}>
+          <Plus className="w-4 h-4 mr-1" aria-hidden="true" />
+          {saving ? "Adding..." : "Add Match"}
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onDone} disabled={saving}>
+          Cancel
+        </Button>
+      </div>
+      <p className="text-xs text-[var(--text-muted)]">
+        After you add the match, it shows below with score buttons. Tap a button to start the live
+        score.
+      </p>
+    </form>
+  )
+}
+
 export function TournamentLiveScores({
   tournament,
   canManage,
@@ -40,10 +193,11 @@ export function TournamentLiveScores({
   canManage: boolean
 }) {
   const router = useRouter()
+  const [showAddMatch, setShowAddMatch] = React.useState(tournament.matches.length === 0)
 
   // Live scores update by themselves while the page is open.
   React.useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), 8000)
+    const interval = window.setInterval(() => router.refresh(), 3000)
     return () => window.clearInterval(interval)
   }, [router])
 
@@ -104,7 +258,7 @@ export function TournamentLiveScores({
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
               <span className="flex items-center gap-1">
                 <Activity className="w-4 h-4" aria-hidden="true" />
-                Scores update by themselves every 8 seconds
+                Scores update by themselves every 3 seconds
               </span>
               {tournament.venue && (
                 <span className="flex items-center gap-1">
@@ -168,11 +322,11 @@ export function TournamentLiveScores({
               </p>
               {canManage && (
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Button asChild>
+                  <Button variant="outline" asChild>
                     <Link href={`/tournaments/${tournament.id}`}>Open tournament page</Link>
                   </Button>
-                  <Button variant="outline" asChild>
-                    <Link href="/dashboard/matches/new">Schedule a match</Link>
+                  <Button asChild>
+                    <a href="#scorekeeper">Add a match below</a>
                   </Button>
                 </div>
               )}
@@ -223,55 +377,85 @@ export function TournamentLiveScores({
 
         {/* Scorekeeper panel: organizer/admin adds live scores here */}
         {canManage && (
-          <Card>
+          <Card id="scorekeeper" className="scroll-mt-24">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="w-5 h-5 text-[var(--ready)]" aria-hidden="true" />
                 Scorekeeper — Add Live Score
               </CardTitle>
               <CardDescription>
-                Enter the score and set the status to Live. Everyone sees the change here and on
-                the public Live Score page.
+                Tap a score button. The change shows here and on the public Live Score page at once.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {tournament.matches.length === 0 ? (
-                <p className="text-sm text-[var(--text-muted)]">
-                  No matches to score yet. Add teams and a match first.
-                </p>
+              {tournament.teams.length < 2 ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-[var(--text-muted)]">
+                    This tournament needs at least 2 teams before you can add a match and score.
+                  </p>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`/tournaments/${tournament.id}`}>Add teams on the tournament page</Link>
+                  </Button>
+                </div>
               ) : (
-                tournament.matches.map((match) => {
-                  const chip = MATCH_STATUS_CHIP[match.status] ?? {
-                    label: match.status,
-                    status: "info" as const,
-                  }
-                  return (
-                    <div
-                      key={match.id}
-                      className={
-                        match.status === "LIVE"
-                          ? "space-y-3 rounded-[var(--radius-md)] border border-[var(--ready)] p-4"
-                          : "space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4"
-                      }
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-heading font-semibold text-[var(--text-primary)]">
-                            {match.homeTeamName} <span className="text-[var(--text-muted)]">vs</span>{" "}
-                            {match.awayTeamName}
-                          </p>
-                          <p className="caption text-[var(--text-muted)]">
-                            {formatMatchDateTime(match.date)}
-                            {match.round ? ` · ${match.round}` : ""}
-                            {match.venue ? ` · ${match.venue}` : ""}
-                          </p>
+                <>
+                  {tournament.matches.length === 0 && (
+                    <p className="text-sm text-[var(--text-muted)]">
+                      No matches to score yet. Add a match below, then tap a score button.
+                    </p>
+                  )}
+                  {tournament.matches.map((match) => {
+                    const chip = MATCH_STATUS_CHIP[match.status] ?? {
+                      label: match.status,
+                      status: "info" as const,
+                    }
+                    return (
+                      <div
+                        key={match.id}
+                        className={
+                          match.status === "LIVE"
+                            ? "space-y-3 rounded-[var(--radius-md)] border border-[var(--ready)] p-4"
+                            : "space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4"
+                        }
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-heading font-semibold text-[var(--text-primary)]">
+                              {match.homeTeamName} <span className="text-[var(--text-muted)]">vs</span>{" "}
+                              {match.awayTeamName}
+                            </p>
+                            <p className="caption text-[var(--text-muted)]">
+                              {formatMatchDateTime(match.date)}
+                              {match.round ? ` · ${match.round}` : ""}
+                              {match.venue ? ` · ${match.venue}` : ""}
+                            </p>
+                          </div>
+                          <StatusChip status={chip.status} label={chip.label} size="sm" />
                         </div>
-                        <StatusChip status={chip.status} label={chip.label} size="sm" />
+                        <MatchScoreEditor match={match} />
                       </div>
-                      <MatchScoreEditor match={match} />
+                    )
+                  })}
+                  {showAddMatch ? (
+                    <QuickMatchForm
+                      tournamentId={tournament.id}
+                      teams={tournament.teams}
+                      onDone={() => setShowAddMatch(false)}
+                    />
+                  ) : (
+                    <div className="flex justify-end border-t border-[var(--border)] pt-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowAddMatch(true)}
+                      >
+                        <Plus className="w-4 h-4 mr-1" aria-hidden="true" />
+                        Add Match
+                      </Button>
                     </div>
-                  )
-                })
+                  )}
+                </>
               )}
             </CardContent>
           </Card>

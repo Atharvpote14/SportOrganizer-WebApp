@@ -14,7 +14,7 @@ export function LiveScoresList({ scores }: { scores: PublicLiveScoresData }) {
 
   // Scores update by themselves while the page is open.
   React.useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), 8000)
+    const interval = window.setInterval(() => router.refresh(), 3000)
     return () => window.clearInterval(interval)
   }, [router])
 
@@ -26,7 +26,7 @@ export function LiveScoresList({ scores }: { scores: PublicLiveScoresData }) {
       <div className="container space-y-8">
         <PageHeader
           title="Live Scores"
-          description="Follow live matches, upcoming games, and recent results. Scores update by themselves every 8 seconds."
+          description="Follow live matches, upcoming games, and recent results. Scores update by themselves every 3 seconds."
           eyebrow="Matches"
           action={
             live.length > 0 ? (

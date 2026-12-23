@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { requireRole } from "@/lib/session"
+import { advanceCricketOvers, scoreEventPopup } from "@/lib/matches"
 
 export type TournamentActionState = { ok: true } | { ok: false; error: string }
 
@@ -19,53 +20,143 @@ function revalidateTournament(id: string) {
   revalidatePath("/")
 }
 
-function isValidScore(value: number | null): boolean {
-  return value === null || (Number.isInteger(value) && value >= 0 && value <= 100000)
-}
+export type ScoreEventState =
+  | {
+      ok: true
+      homeScore: number | null
+      awayScore: number | null
+      homeScoreDetail: string | null
+      awayScoreDetail: string | null
+      status: string
+    }
+  | { ok: false; error: string }
 
-export async function updateMatchScore(input: {
+/**
+ * One tap on a score button. The server adds the points, moves the overs on (cricket),
+ * marks the match Live, and stores the popup text for live viewers. No save button needed.
+ */
+export async function recordScoreEvent(input: {
   matchId: string
-  homeScore: number | null
-  awayScore: number | null
-  status: string
-}): Promise<TournamentActionState> {
+  side: "home" | "away"
+  points: number
+}): Promise<ScoreEventState> {
   await requireRole("ORGANIZER", "/")
+
+  if (input.side !== "home" && input.side !== "away") {
+    return { ok: false, error: "Invalid team" }
+  }
+  if (!Number.isInteger(input.points) || input.points < 0 || input.points > 10) {
+    return { ok: false, error: "Invalid score button" }
+  }
 
   const match = await prisma.match.findUnique({
     where: { id: input.matchId },
-    select: { id: true, tournamentId: true },
+    select: {
+      id: true,
+      tournamentId: true,
+      status: true,
+      homeScore: true,
+      awayScore: true,
+      homeScoreDetail: true,
+      awayScoreDetail: true,
+      tournament: { select: { sport: true } },
+    },
   })
   if (!match) return { ok: false, error: "Match not found" }
+  if (match.status === "CANCELLED") {
+    return { ok: false, error: "This match is cancelled. Change the status first." }
+  }
 
-  if (!ALLOWED_MATCH_STATUS.includes(input.status as AllowedMatchStatus)) {
-    return { ok: false, error: "Invalid match status" }
-  }
-  const status = input.status as AllowedMatchStatus
-
-  if (!isValidScore(input.homeScore) || !isValidScore(input.awayScore)) {
-    return { ok: false, error: "Scores must be whole numbers of 0 or more" }
-  }
-  if (status === "LIVE" || status === "COMPLETED") {
-    if (input.homeScore === null || input.awayScore === null) {
-      return { ok: false, error: "Enter both scores for a live or completed match" }
-    }
-  }
+  const sport = match.tournament.sport
+  const isCricket = sport === "CRICKET"
+  const homeScore = (match.homeScore ?? 0) + (input.side === "home" ? input.points : 0)
+  const awayScore = (match.awayScore ?? 0) + (input.side === "away" ? input.points : 0)
+  const homeScoreDetail =
+    input.side === "home" && isCricket
+      ? advanceCricketOvers(match.homeScoreDetail)
+      : match.homeScoreDetail
+  const awayScoreDetail =
+    input.side === "away" && isCricket
+      ? advanceCricketOvers(match.awayScoreDetail)
+      : match.awayScoreDetail
+  const status =
+    match.status === "SCHEDULED" || match.status === "POSTPONED" ? "LIVE" : match.status
 
   try {
     await prisma.match.update({
       where: { id: match.id },
       data: {
-        homeScore: input.homeScore,
-        awayScore: input.awayScore,
+        homeScore,
+        awayScore,
+        homeScoreDetail,
+        awayScoreDetail,
         status,
+        lastEventText: scoreEventPopup(sport, input.points),
+        lastEventAt: new Date(),
       },
     })
     revalidateTournament(match.tournamentId)
     revalidatePath(`/matches/${match.id}`)
+    return { ok: true, homeScore, awayScore, homeScoreDetail, awayScoreDetail, status }
+  } catch (err) {
+    console.error("[tournaments] Score event failed:", err)
+    return { ok: false, error: "Could not update the score. Please try again." }
+  }
+}
+
+/** Auto-save for the status and result lines. No save button needed. */
+export async function updateMatchDetails(input: {
+  matchId: string
+  status?: string
+  resultText?: string
+  resultInfo?: string
+}): Promise<TournamentActionState> {
+  await requireRole("ORGANIZER", "/")
+
+  const match = await prisma.match.findUnique({
+    where: { id: input.matchId },
+    select: { id: true, tournamentId: true, homeScore: true, awayScore: true },
+  })
+  if (!match) return { ok: false, error: "Match not found" }
+
+  const data: { status?: AllowedMatchStatus; resultText?: string | null; resultInfo?: string | null } =
+    {}
+
+  if (input.status !== undefined) {
+    if (!ALLOWED_MATCH_STATUS.includes(input.status as AllowedMatchStatus)) {
+      return { ok: false, error: "Invalid match status" }
+    }
+    const status = input.status as AllowedMatchStatus
+    if (
+      (status === "LIVE" || status === "COMPLETED") &&
+      (match.homeScore === null || match.awayScore === null)
+    ) {
+      return { ok: false, error: "Add a score first. Then you can set the status." }
+    }
+    data.status = status
+  }
+  if (input.resultText !== undefined) {
+    const text = input.resultText.trim()
+    if (text.length > 160) return { ok: false, error: "Result line must be 160 characters or less" }
+    data.resultText = text ? text : null
+  }
+  if (input.resultInfo !== undefined) {
+    const text = input.resultInfo.trim()
+    if (text.length > 160) {
+      return { ok: false, error: "Match info line must be 160 characters or less" }
+    }
+    data.resultInfo = text ? text : null
+  }
+  if (Object.keys(data).length === 0) return { ok: true }
+
+  try {
+    await prisma.match.update({ where: { id: match.id }, data })
+    revalidateTournament(match.tournamentId)
+    revalidatePath(`/matches/${match.id}`)
     return { ok: true }
   } catch (err) {
-    console.error("[tournaments] Score update failed:", err)
-    return { ok: false, error: "Could not save the score. Please try again." }
+    console.error("[tournaments] Match details update failed:", err)
+    return { ok: false, error: "Could not save. Please try again." }
   }
 }
 
