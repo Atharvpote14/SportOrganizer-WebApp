@@ -59,10 +59,13 @@ export async function recordScoreEvent(input: {
       awayScore: true,
       homeScoreDetail: true,
       awayScoreDetail: true,
-      tournament: { select: { sport: true } },
+      tournament: { select: { sport: true, status: true } },
     },
   })
   if (!match) return { ok: false, error: "Match not found" }
+  if (match.tournament.status === "COMPLETED" || match.tournament.status === "CANCELLED") {
+    return { ok: false, error: "This tournament is closed. Reopen it to add scores." }
+  }
   if (match.status === "CANCELLED") {
     return { ok: false, error: "This match is cancelled. Change the status first." }
   }
@@ -115,9 +118,18 @@ export async function updateMatchDetails(input: {
 
   const match = await prisma.match.findUnique({
     where: { id: input.matchId },
-    select: { id: true, tournamentId: true, homeScore: true, awayScore: true },
+    select: {
+      id: true,
+      tournamentId: true,
+      homeScore: true,
+      awayScore: true,
+      tournament: { select: { status: true } },
+    },
   })
   if (!match) return { ok: false, error: "Match not found" }
+  if (match.tournament.status === "COMPLETED" || match.tournament.status === "CANCELLED") {
+    return { ok: false, error: "This tournament is closed. Reopen it to add scores." }
+  }
 
   const data: { status?: AllowedMatchStatus; resultText?: string | null; resultInfo?: string | null } =
     {}
@@ -157,6 +169,49 @@ export async function updateMatchDetails(input: {
   } catch (err) {
     console.error("[tournaments] Match details update failed:", err)
     return { ok: false, error: "Could not save. Please try again." }
+  }
+}
+
+/**
+ * End or reopen a tournament from the Live Score page. Ending marks live matches
+ * Completed, so the scoreboard stops and score buttons lock until a reopen.
+ */
+export async function setTournamentStatus(input: {
+  tournamentId: string
+  status: "COMPLETED" | "IN_PROGRESS"
+}): Promise<TournamentActionState> {
+  await requireRole("ORGANIZER", `/tournaments/${input.tournamentId}/live`)
+
+  if (input.status !== "COMPLETED" && input.status !== "IN_PROGRESS") {
+    return { ok: false, error: "Invalid tournament status" }
+  }
+
+  const tournament = await prisma.tournament.findUnique({
+    where: { id: input.tournamentId },
+    select: { id: true },
+  })
+  if (!tournament) return { ok: false, error: "Tournament not found" }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.tournament.update({
+        where: { id: tournament.id },
+        data: { status: input.status },
+      })
+      if (input.status === "COMPLETED") {
+        await tx.match.updateMany({
+          where: { tournamentId: tournament.id, status: "LIVE" },
+          data: { status: "COMPLETED" },
+        })
+      }
+    })
+    revalidateTournament(tournament.id)
+    revalidatePath("/dashboard")
+    revalidatePath(`/matches`)
+    return { ok: true }
+  } catch (err) {
+    console.error("[tournaments] Tournament status update failed:", err)
+    return { ok: false, error: "Could not update the tournament. Please try again." }
   }
 }
 

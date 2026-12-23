@@ -8,8 +8,11 @@ import {
   ArrowLeft,
   Calendar,
   CalendarClock,
+  CheckCircle2,
+  Flag,
   MapPin,
   Plus,
+  RotateCcw,
   Trophy,
   Users,
 } from "lucide-react"
@@ -23,7 +26,7 @@ import { MatchScoreCard } from "@/components/features/matches/match-score-card"
 import { MatchScoreEditor } from "@/components/features/matches/match-score-editor"
 import { MATCH_STATUS_CHIP, formatMatchDateTime, toIstDateTimeInput } from "@/lib/matches"
 import type { TournamentLiveData } from "@/lib/queries/matches"
-import { createMatch } from "@/app/tournaments/actions"
+import { createMatch, setTournamentStatus } from "@/app/tournaments/actions"
 
 type ChipVariant = "ready" | "waiting" | "warn" | "info" | "blocked" | "text-muted"
 
@@ -194,12 +197,46 @@ export function TournamentLiveScores({
 }) {
   const router = useRouter()
   const [showAddMatch, setShowAddMatch] = React.useState(tournament.matches.length === 0)
+  const [confirmEnd, setConfirmEnd] = React.useState(false)
+  const [statusSaving, setStatusSaving] = React.useState(false)
+  const isClosed = tournament.status === "COMPLETED" || tournament.status === "CANCELLED"
 
   // Live scores update by themselves while the page is open.
   React.useEffect(() => {
     const interval = window.setInterval(() => router.refresh(), 3000)
     return () => window.clearInterval(interval)
   }, [router])
+
+  const busy = statusSaving
+
+  const changeTournamentStatus = async (next: "COMPLETED" | "IN_PROGRESS") => {
+    setStatusSaving(true)
+    try {
+      const result = await setTournamentStatus({ tournamentId: tournament.id, status: next })
+      if (!result.ok) {
+        toast({ title: "Error", description: result.error, variant: "destructive" })
+        return
+      }
+      setConfirmEnd(false)
+      toast({
+        title: next === "COMPLETED" ? "Tournament ended" : "Tournament reopened",
+        description:
+          next === "COMPLETED"
+            ? "Live matches are marked Completed. Scores are locked."
+            : "Score buttons are open again.",
+      })
+      router.refresh()
+    } catch (err) {
+      console.error("[live] Tournament status failed:", err)
+      toast({
+        title: "Error",
+        description: "Could not update the tournament. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setStatusSaving(false)
+    }
+  }
 
   const status = TOURNAMENT_STATUS[tournament.status] ?? {
     label: tournament.statusLabel,
@@ -237,9 +274,68 @@ export function TournamentLiveScores({
                   Schedule Match
                 </Link>
               </Button>
+              {isClosed ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => changeTournamentStatus("IN_PROGRESS")}
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" aria-hidden="true" />
+                  {busy ? "Opening..." : "Reopen Tournament"}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setConfirmEnd(true)}
+                >
+                  <Flag className="w-4 h-4 mr-2" aria-hidden="true" />
+                  End Tournament
+                </Button>
+              )}
             </>
           )}
         </div>
+
+        {canManage && confirmEnd && !isClosed && (
+          <Card className="border-[var(--blocked)]">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="font-heading font-semibold text-[var(--text-primary)]">
+                  End this tournament?
+                </p>
+                <p className="text-sm text-[var(--text-muted)]">
+                  Live matches will be marked Completed. Score buttons lock until you reopen it.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => changeTournamentStatus("COMPLETED")}
+                >
+                  <CheckCircle2 className="w-4 h-4 mr-1" aria-hidden="true" />
+                  {busy ? "Ending..." : "Yes, end tournament"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setConfirmEnd(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Header */}
         <Card className="overflow-hidden">
@@ -388,6 +484,23 @@ export function TournamentLiveScores({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {isClosed && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4">
+                  <p className="text-sm text-[var(--text-muted)]">
+                    This tournament is ended. Scores are locked. Reopen it to add or fix scores.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => changeTournamentStatus("IN_PROGRESS")}
+                  >
+                    <RotateCcw className="w-4 h-4 mr-1" aria-hidden="true" />
+                    Reopen Tournament
+                  </Button>
+                </div>
+              )}
               {tournament.teams.length < 2 ? (
                 <div className="space-y-3">
                   <p className="text-sm text-[var(--text-muted)]">
@@ -432,11 +545,17 @@ export function TournamentLiveScores({
                           </div>
                           <StatusChip status={chip.status} label={chip.label} size="sm" />
                         </div>
-                        <MatchScoreEditor match={match} />
+                        {isClosed ? (
+                          <p className="text-sm text-[var(--text-muted)]">
+                            Tournament ended. Reopen the tournament to change this score.
+                          </p>
+                        ) : (
+                          <MatchScoreEditor match={match} />
+                        )}
                       </div>
                     )
                   })}
-                  {showAddMatch ? (
+                  {isClosed ? null : showAddMatch ? (
                     <QuickMatchForm
                       tournamentId={tournament.id}
                       teams={tournament.teams}
