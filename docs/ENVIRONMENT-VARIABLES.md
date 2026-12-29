@@ -8,9 +8,7 @@ The application uses:
 
 - Next.js App Router
 - React and TypeScript
-- Supabase Authentication
-- Supabase PostgreSQL
-- Supabase Storage
+- NeonDB
 - Vercel hosting
 
 Environment variables allow configuration to change without modifying application source code.
@@ -26,7 +24,7 @@ Follow these rules throughout the project:
 1. Store local development values in `.env.local`.
 2. Commit `.env.example` with placeholder values only.
 3. Configure production values in Vercel project settings.
-4. Use separate Supabase projects for development, staging, and production where practical.
+4. Use separate NeonDB projects for development, staging, and production where practical.
 5. Prefix a variable with `NEXT_PUBLIC_` only when its value is intentionally safe to expose to the browser.
 6. Keep privileged credentials exclusively on the server.
 7. Validate required environment variables during application initialization.
@@ -44,21 +42,19 @@ The minimum required configuration is:
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public client key used to access Supabase APIs under configured security policies |
+| `DATABASE_URL` | Yes | NeonDB connection string |
 
 Example format:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
 ```
 
-Replace the placeholders with the actual values from the Supabase Dashboard.
+Replace the placeholders with the actual values from the Neon Console.
 
 These variables are required by the standard application setup described in the project documentation.
 
-The publishable key is designed for client-side use. **It does not replace database security:** RLS policies and server-side authorization must still protect application data.
+**Note:** NeonDB RLS policies and server-side authorization must still protect application data.
 
 ---
 
@@ -68,8 +64,7 @@ Add an optional variable only when the implemented feature requires it.
 
 | Variable | Purpose | Security |
 |---|---|---|
-| `SUPABASE_SECRET_KEY` | Privileged server-side Supabase operations, if necessary | Secret; server only |
-| `SUPABASE_DB_PASSWORD` | Direct database tooling, only if the chosen workflow requires it | Secret; never expose to the browser |
+| `DATABASE_PASSWORD` | Direct database tooling, only if the chosen workflow requires it | Secret; never expose to the browser |
 | `CRON_SECRET` | Authenticates a protected scheduled endpoint, if implemented | Secret; server only |
 | `SENTRY_DSN` | Error monitoring, if Sentry is integrated | Follow the provider's DSN and privacy guidance |
 | `SENTRY_AUTH_TOKEN` | Sentry build or source-map upload operations, if configured | Secret; build/server tooling only |
@@ -77,12 +72,8 @@ Add an optional variable only when the implemented feature requires it.
 ### Rules for optional variables
 
 - Do not add unused variables simply because they appear in this document.
-- Do not use `SUPABASE_SECRET_KEY` for ordinary browser queries.
-- Never expose `SUPABASE_DB_PASSWORD`, `CRON_SECRET`, or `SENTRY_AUTH_TOKEN` through client components.
-- Do not create a custom authentication secret when Supabase Auth already provides the required session handling.
+- Never expose `DATABASE_PASSWORD`, `CRON_SECRET`, or `SENTRY_AUTH_TOKEN` through client components.
 - Configure optional integrations only after their code and provider settings are implemented.
-
-If the application does not need a privileged Supabase client, do not configure a Supabase secret key.
 
 ---
 
@@ -99,15 +90,11 @@ Recommended contents:
 # SPORT ORGANIZER — ENVIRONMENT TEMPLATE
 # =========================================
 
-# Supabase project configuration
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-
-# Optional: server-only privileged operations
-# SUPABASE_SECRET_KEY=
+# NeonDB configuration
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
 
 # Optional: direct database tooling
-# SUPABASE_DB_PASSWORD=
+# DATABASE_PASSWORD=
 
 # Optional: protected scheduled jobs
 # CRON_SECRET=
@@ -134,11 +121,10 @@ For local development, create `.env.local` in the project root.
 Example:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_DEV_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_DEV_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
 ```
 
-Use credentials from the development Supabase project.
+Use credentials from the development NeonDB project.
 
 ### Local setup procedure
 
@@ -147,7 +133,7 @@ Use credentials from the development Supabase project.
 3. Add the required environment variables.
 4. Save the file.
 5. Restart the Next.js development server.
-6. Open the application and verify that Supabase requests succeed.
+6. Open the application and verify that database requests succeed.
 
 Run the application with:
 
@@ -214,7 +200,7 @@ Server Components, Server Actions, Route Handlers, and server-side utility modul
 Example:
 
 ```ts
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const databaseUrl = process.env.DATABASE_URL;
 ```
 
 For privileged variables, access them only in server-only modules.
@@ -224,7 +210,7 @@ When a module must never be imported into browser code, use the `server-only` pa
 ```ts
 import "server-only";
 
-const secretKey = process.env.SUPABASE_SECRET_KEY;
+const databasePassword = process.env.DATABASE_PASSWORD;
 ```
 
 Never return a secret value to the browser as part of a response.
@@ -236,7 +222,7 @@ Client Components can access variables intentionally exposed through the `NEXT_P
 Example:
 
 ```ts
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const databaseUrl = process.env.DATABASE_URL;
 ```
 
 Next.js may inline public environment values into the browser bundle at build time. Treat these values as public.
@@ -244,7 +230,7 @@ Next.js may inline public environment values into the browser bundle at build ti
 ### 8.3 Never do this
 
 ```env
-NEXT_PUBLIC_SUPABASE_SECRET_KEY=YOUR_SECRET_KEY
+NEXT_PUBLIC_DATABASE_PASSWORD=YOUR_SECRET_KEY
 ```
 
 This would incorrectly mark a privileged credential as public.
@@ -254,7 +240,7 @@ Also avoid:
 ```ts
 "use client";
 
-const secret = process.env.SUPABASE_SECRET_KEY;
+const secret = process.env.DATABASE_PASSWORD;
 ```
 
 Do not rely on server-only secrets being accessible in client code. Move privileged operations to a properly authorized server-side function.
@@ -276,20 +262,14 @@ import "server-only";
 import { z } from "zod";
 
 const serverEnvSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  DATABASE_URL: z.string().url(),
+  DATABASE_PASSWORD: z.string().min(1).optional(),
 });
 
 export const serverEnv = serverEnvSchema.parse({
-  NEXT_PUBLIC_SUPABASE_URL:
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
+  DATABASE_URL: process.env.DATABASE_URL,
 
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-
-  SUPABASE_SECRET_KEY:
-    process.env.SUPABASE_SECRET_KEY,
+  DATABASE_PASSWORD: process.env.DATABASE_PASSWORD,
 });
 ```
 
@@ -308,35 +288,32 @@ If a client-side validation module is needed, create a separate module containin
 
 ---
 
-## 10. Supabase Client Configuration
+## 10. Database Client Configuration
 
-Keep Supabase client initialization centralized rather than repeating configuration throughout the application.
+Keep database client initialization centralized rather than repeating configuration throughout the application.
 
 A typical project may have:
 
 ```text
 src/
 └── lib/
-    └── supabase/
+    └── database/
         ├── client.ts
-        ├── server.ts
-        └── proxy.ts
+        └── server.ts
 ```
 
-Use the actual project conventions and installed version of `@supabase/ssr`.
+Use the actual project conventions and installed PostgreSQL client packages.
 
 ### Browser client
 
-- Uses the Supabase project URL.
-- Uses the publishable key.
+- Uses the NeonDB connection details.
 - Supports browser-side operations allowed by RLS.
-- Must not use a privileged secret key.
+- Must not use privileged credentials.
 
 ### Server client
 
-- Uses the project's SSR session and cookie configuration.
+- Uses the NeonDB connection string.
 - Must respect the user's authenticated identity and permissions.
-- Should use the publishable key for normal user-scoped operations.
 - Must not bypass authorization checks.
 
 ### Privileged administrative client
@@ -359,13 +336,12 @@ Configure variables in the Vercel Dashboard under the project's environment vari
 
 Use:
 
-- Production Supabase URL
-- Production publishable key
+- Production NeonDB connection string
 - Optional production-only server secrets
 
 ### Preview
 
-Prefer a separate staging Supabase project.
+Prefer a separate staging NeonDB project.
 
 Preview deployments may be accessible through public URLs, so do not populate them with production credentials unnecessarily.
 
@@ -392,7 +368,7 @@ Maintain separate configuration for local development, preview, and production.
 
 | Setting | Local | Preview | Production |
 |---|---|---|---|
-| Supabase project | Development | Staging | Production |
+| NeonDB project | Development | Staging | Production |
 | Database data | Test data | Staging data | Real application data |
 | Domain | Localhost | Preview URL | Approved production domain |
 | Authentication redirects | Local callback URLs | Preview callback URLs as needed | Production callback URLs |
@@ -415,7 +391,7 @@ Only add this variable if the application actually uses it.
 
 ## 13. Troubleshooting
 
-### Error: Missing Supabase URL
+### Error: Missing Database URL
 
 Possible causes:
 
@@ -423,15 +399,6 @@ Possible causes:
 - The variable name is incorrect.
 - The development server was not restarted.
 - Vercel does not have the variable configured for the deployment environment.
-
-### Error: Supabase authentication fails
-
-Check:
-
-- The project URL and publishable key belong to the same project.
-- Authentication redirect URLs are configured.
-- The cookie and SSR session implementation is correct.
-- The deployment uses the expected environment variables.
 
 ### Error: Database permission denied
 
@@ -469,7 +436,7 @@ Before production release:
 - [ ] Required variables are validated.
 - [ ] Logs never print secrets.
 - [ ] Production and staging credentials are separate.
-- [ ] Supabase RLS policies have been tested.
+- [ ] NeonDB RLS policies have been tested.
 - [ ] Server-side authorization protects sensitive operations.
 - [ ] Exposed credentials are rotated immediately.
 - [ ] Deployment configuration is documented.
@@ -490,8 +457,8 @@ When adding or changing environment variables:
 8. Keep server-only code separate from browser modules.
 9. Validate required configuration without logging secret values.
 10. Do not make optional integrations mandatory unless the feature requires them.
-11. Preserve the current Next.js and Supabase SSR implementation conventions.
-12. Explain which values the user must configure manually in Supabase or Vercel.
+11. Preserve the current Next.js and database client implementation conventions.
+12. Explain which values the user must configure manually in NeonDB or Vercel.
 
 ---
 
@@ -502,7 +469,7 @@ Environment configuration is complete when:
 1. Local development works using `.env.local`.
 2. `.env.example` documents the required variables.
 3. Real environment files are excluded from Git.
-4. Supabase clients use the correct configuration.
+4. Database clients use the correct configuration.
 5. Required environment values are validated.
 6. Production and preview deployments use the correct project credentials.
 7. Privileged keys are never exposed to browser code.

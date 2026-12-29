@@ -5,7 +5,7 @@
 - **Project:** TEVRA
 - **Document:** Authentication and Authorization Specification
 - **Version:** 1.0
-- **Authentication Provider:** Supabase Auth
+- **Authentication Provider:** Authentication service
 - **Frontend Framework:** Next.js App Router
 - **Authorization:** Database-backed permissions, PostgreSQL RLS, and trusted server-side checks
 - **Related Documents:** `02-PRD.md`, `03-TECH-STACK.md`, `04-DATABASE-SCHEMA.md`, `11-SECURITY-RULES.md`
@@ -26,7 +26,7 @@ The system must ensure that:
 
 ## 3. Authentication Provider
 
-Use **Supabase Auth** for identity and session management.
+Use an authentication service for identity and session management.
 
 Supported initial authentication methods:
 - Email and password
@@ -39,7 +39,7 @@ Google OAuth may be added later if explicitly approved.
 
 Do not implement custom password hashing, credential storage, or session-token generation.
 
-Use the official `@supabase/supabase-js` and `@supabase/ssr` packages with the Next.js integration pattern documented by Supabase. <https://supabase.com/docs/guides/auth/server-side>
+Use the official client libraries for the chosen authentication provider with the Next.js integration pattern documented by that provider.
 
 ## 4. User Registration
 
@@ -62,7 +62,7 @@ Do not ask users to select an administrator role during signup.
 1. User opens the signup page.
 2. User enters valid registration information.
 3. Frontend validates the input.
-4. Supabase Auth creates the authentication account.
+4. The authentication service creates the authentication account.
 5. Email verification is sent when enabled.
 6. A corresponding profile is created through a reliable, secure workflow.
 7. User verifies their email when required.
@@ -104,7 +104,7 @@ If a database trigger is used:
 ### 5.2 Login Workflow
 
 1. User submits credentials.
-2. Supabase Auth validates the credentials.
+2. The authentication service validates the credentials.
 3. The application establishes or refreshes the supported session.
 4. The server verifies the user's identity.
 5. The application loads permitted profile and membership information.
@@ -122,7 +122,7 @@ If a database trigger is used:
 
 ## 6. Email Verification
 
-Email verification should be enabled according to the Supabase project configuration.
+Email verification should be enabled according to the authentication service project configuration.
 
 Requirements:
 - Provide a verification-required screen.
@@ -142,7 +142,7 @@ Organization verification, if required, must be a separate workflow.
 
 1. User opens the forgot-password page.
 2. User enters their email address.
-3. Application requests a recovery email through Supabase Auth.
+3. Application requests a recovery email through the authentication service.
 4. User opens the recovery link.
 5. The application validates and exchanges the recovery code using the supported authentication flow.
 6. User sets a new password.
@@ -161,9 +161,9 @@ Organization verification, if required, must be a separate workflow.
 
 ### 8.1 Next.js Integration
 
-Use cookie-based server-side authentication through `@supabase/ssr`.
+Use cookie-based server-side authentication through the chosen authentication provider's Next.js integration package.
 
-Maintain separate Supabase client utilities for:
+Maintain separate authentication client utilities for:
 - Browser components
 - Server Components
 - Server Actions
@@ -174,19 +174,19 @@ Use the current Next.js session-refresh convention compatible with the installed
 ### 8.2 Session Rules
 
 - Verify identity on the trusted server before sensitive operations.
-- Refresh sessions using the supported Supabase integration.
+- Refresh sessions using the supported authentication integration.
 - Handle expired or revoked sessions gracefully.
 - Clear the session during logout.
 - Redirect unauthenticated users away from protected pages.
 - Never treat a browser-provided user ID as proof of identity.
 - Never rely on an unverified session object for authorization decisions.
 
-Use `getClaims()` to verify token claims and `getUser()` when a fresh server-confirmed user record is needed. Use `getSession()` to retrieve session information when required, not as the sole identity-verification mechanism on the server. <https://supabase.com/docs/guides/auth/server-side/creating-a-client>
+Use the authentication provider's claims API to verify token claims and its user API when a fresh server-confirmed user record is needed. Use the session API to retrieve session information when required, not as the sole identity-verification mechanism on the server.
 
 ### 8.3 Logout
 
 The logout process must:
-1. Request session termination through Supabase Auth.
+1. Request session termination through the authentication service.
 2. Clear or refresh authentication cookies as appropriate.
 3. Remove protected user-specific data from client-side state.
 4. Redirect the user to a public page.
@@ -472,7 +472,7 @@ Create a centralized authorization layer, for example:
 ```text
 src/
 ├── lib/
-│   ├── supabase/
+│   ├── auth/
 │   │   ├── client.ts
 │   │   └── server.ts
 │   ├── auth/
@@ -510,7 +510,7 @@ The following operations require especially careful enforcement:
 
 Use database transactions or trusted database functions for operations that must update multiple related records atomically.
 
-If a Supabase service-role or secret key is required for a specific server-side operation:
+If a service-role or secret key is required for a specific server-side operation:
 - Keep it server-only.
 - Never prefix it with `NEXT_PUBLIC_`.
 - Never return it to the browser.

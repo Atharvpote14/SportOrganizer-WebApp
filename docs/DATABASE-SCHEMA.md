@@ -5,11 +5,11 @@
 - **Project:** TEVRA
 - **Document:** Database Schema Specification
 - **Version:** 1.0
-- **Database:** Supabase PostgreSQL
+- **Database:** NeonDB
 - **Primary Key Strategy:** UUID
-- **Authentication:** Supabase Auth
+- **Authentication:** Authentication service
 - **Security:** Row Level Security (RLS)
-- **Migration Directory:** `supabase/migrations/`
+- **Migration Directory:** `database/migrations/`
 - **Related Documents:** `01-PROJECT-OVERVIEW.md`, `02-PRD.md`, `03-TECH-STACK.md`, `05-AUTHENTICATION-AND-AUTHORIZATION.md`
 
 ---
@@ -39,7 +39,7 @@ Use UUID primary keys for application entities.
 id uuid primary key default gen_random_uuid()
 ```
 
-For user profiles, use the Supabase Auth user ID as the primary key.
+For user profiles, use the authentication service user ID as the primary key.
 
 ### 3.2 Timestamps
 
@@ -688,7 +688,7 @@ Capacity must be rechecked during approval because other registrations may have 
 
 ## 8. Row Level Security Requirements
 
-Enable RLS on every application table exposed through Supabase APIs.
+Enable RLS on every application table exposed through database APIs.
 
 ### Profiles
 - Authenticated users can read permitted profile information.
@@ -757,9 +757,9 @@ Do not use cascading deletion indiscriminately across tournament history.
 
 ---
 
-## 10. Supabase Storage
+## 10. File Storage
 
-Use Supabase Storage for uploaded media when required.
+Use file storage for uploaded media when required.
 
 Suggested buckets:
 - `avatars`
@@ -789,7 +789,7 @@ All database schema changes must be tracked in migration files.
 Suggested directory:
 
 ```text
-supabase/
+database/
 ├── migrations/
 │   ├── 0001_create_profiles.sql
 │   ├── 0002_create_organizations.sql
@@ -902,7 +902,7 @@ The database implementation is considered ready for core application development
 - RLS is enabled on exposed application tables.
 - Policies have been tested using different user roles.
 - Critical operations use safe transactional logic.
-- Supabase TypeScript types are generated.
+- Database TypeScript types are generated.
 - Seed data works in the development environment.
 - Database tests pass.
 - No privileged keys are exposed to the frontend.

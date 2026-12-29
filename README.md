@@ -10,7 +10,7 @@
 [![Project Status](https://img.shields.io/badge/Status-In%20Development-2563EB?style=for-the-badge)](https://github.com/YOUR_GITHUB_USERNAME/sport-organizer)
 [![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Backend-Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![NeonDB](https://img.shields.io/badge/Database-NeonDB-0787F6?style=for-the-badge&logo=neondb&logoColor=white)](https://neon.tech/)
 
 <br/>
 
@@ -105,7 +105,7 @@ Whether you're a player looking for your next competition, a captain managing a 
 ### 🛡️ Built with security in mind
 
 - Role-based access control.
-- Supabase authentication.
+- Authentication service.
 - PostgreSQL Row Level Security (RLS).
 - Server-side validation and authorization.
 - Secure handling of environment variables.
@@ -162,7 +162,7 @@ Sport Organizer is being designed as a clean, responsive sports SaaS application
 [![React](https://img.shields.io/badge/React-UI-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![NeonDB](https://img.shields.io/badge/Database-NeonDB-0787F6?logo=neondb&logoColor=white)](https://neon.tech/)
 [![Vercel](https://img.shields.io/badge/Vercel-Deployment-black?logo=vercel)](https://vercel.com/)
 
 </div>
@@ -175,9 +175,9 @@ Sport Organizer is being designed as a clean, responsive sports SaaS application
 | **Tailwind CSS** | Responsive styling |
 | **shadcn/ui** | Reusable and customizable UI components |
 | **Lucide React** | Consistent icons |
-| **Supabase Auth** | Authentication and session management |
-| **Supabase PostgreSQL** | Relational data storage |
-| **Supabase Storage** | File and image storage |
+| **NeonDB** | Relational database |
+| **Authentication service** | Authentication and session management |
+| **File storage** | File and image storage |
 | **React Hook Form + Zod** | Form state and schema validation |
 | **Vitest + React Testing Library** | Unit and component testing |
 | **Playwright** | End-to-end testing |
@@ -194,9 +194,9 @@ flowchart TD
     B --> C["React UI & Design System"]
     B --> D["Server Actions & Route Handlers"]
     D --> E["Authentication & Authorization"]
-    E --> F["Supabase PostgreSQL"]
+    E --> F["NeonDB PostgreSQL"]
     F --> G["Row Level Security"]
-    B --> H["Supabase Storage"]
+    B --> H["File Storage"]
     D --> I["Validation & Business Rules"]
     I --> F
     F --> J["Tournaments, Teams, Matches & Standings"]
@@ -217,7 +217,7 @@ Before setting up the project, make sure you have:
 - [Node.js](https://nodejs.org/) — an active LTS release.
 - npm — included with Node.js.
 - [Git](https://git-scm.com/).
-- A [Supabase](https://supabase.com/) project.
+- A [NeonDB](https://neon.tech/) project.
 - A code editor such as [Visual Studio Code](https://code.visualstudio.com/).
 
 ### 1. Clone the repository
@@ -240,11 +240,10 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
 ```
 
-Add the values from your Supabase project's API settings.
+Add the values from your NeonDB project.
 
 If the application requires privileged server-side operations, configure any server-only secret variables documented by the project. Never expose a secret key in client-side code or commit real credentials to GitHub.
 
@@ -252,7 +251,7 @@ See [`docs/16-ENVIRONMENT-VARIABLES.md`](docs/16-ENVIRONMENT-VARIABLES.md) for t
 
 ### 4. Prepare the database
 
-1. Create or open your Supabase project.
+1. Create or open your NeonDB project.
 2. Apply the project's SQL migrations in the documented order.
 3. Configure Row Level Security policies.
 4. Set up the required authentication and storage settings.
@@ -333,7 +332,7 @@ Sport Organizer includes a structured documentation set so developers and AI cod
 The roadmap below describes the intended development sequence.
 
 - [ ] **Phase 1 — Foundation:** Next.js setup, TypeScript, Tailwind CSS, linting, and repository structure.
-- [ ] **Phase 2 — Database:** Supabase configuration, migrations, schema, indexes, and RLS policies.
+- [ ] **Phase 2 — Database:** NeonDB configuration, migrations, schema, indexes, and RLS policies.
 - [ ] **Phase 3 — Design System:** Colors, typography, reusable components, and responsive application shell.
 - [ ] **Phase 4 — Authentication:** Registration, login, verification, password recovery, and protected routes.
 - [ ] **Phase 5 — Profiles & Organizations:** User profiles, organization setup, and member roles.
@@ -401,7 +400,7 @@ If you discover a security vulnerability, please avoid publishing sensitive expl
 **Never commit:**
 
 - `.env.local` or other files containing real credentials.
-- Supabase secret keys.
+- Secret keys.
 - Database passwords.
 - Private user information or production data.
 

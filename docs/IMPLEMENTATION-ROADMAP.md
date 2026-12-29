@@ -12,9 +12,8 @@ The application will be built using:
 - React and TypeScript
 - Tailwind CSS
 - shadcn/ui
-- Supabase Auth
-- Supabase PostgreSQL and Row Level Security (RLS)
-- Supabase Storage
+- Authentication
+- NeonDB and Row Level Security (RLS)
 - React Hook Form and Zod
 - Vitest and React Testing Library
 - Playwright
@@ -29,7 +28,7 @@ The application will be built using:
 Use a feature-oriented, dependency-first approach.
 
 1. Establish the project foundation.
-2. Configure Supabase and the database.
+2. Configure NeonDB and the database.
 3. Build shared UI and design-system components.
 4. Implement authentication and authorization.
 5. Implement user profiles and organizations.
@@ -82,7 +81,7 @@ Prepare the project before implementing application features.
 - Create or verify the GitHub repository.
 - Define the main branch and feature-branch workflow.
 - Confirm the required Node.js and package-manager versions.
-- Identify the required Supabase project.
+- Identify the required NeonDB project.
 - Establish `.gitignore` and `.env.example`.
 - Confirm the naming conventions and folder structure.
 
@@ -147,7 +146,7 @@ Create a stable Next.js application that supports future feature development.
 
 ---
 
-## 6. Phase 2 — Supabase and Database
+## 6. Phase 2 — NeonDB and Database
 
 ### Objectives
 
@@ -155,8 +154,8 @@ Establish the real backend and protect the application's data from the beginning
 
 ### Tasks
 
-1. Create or select the development Supabase project.
-2. Configure the Supabase URL and publishable key.
+1. Create or select the development NeonDB project.
+2. Configure the NeonDB connection details.
 3. Create version-controlled database migrations.
 4. Implement the tables defined in `04-DATABASE-SCHEMA.md`.
 5. Add primary keys, foreign keys, unique constraints, and check constraints.
@@ -254,7 +253,7 @@ Implement secure account access and resource-based permissions.
 
 ### Tasks
 
-1. Configure Supabase Auth.
+1. Configure authentication.
 2. Implement account registration.
 3. Implement login and logout.
 4. Implement email verification where enabled.
@@ -352,7 +351,7 @@ Implement team creation and membership management.
 
 - [ ] Authorized users can create teams.
 - [ ] Team details and rosters load correctly.
-- [ ] Membership changes persist in Supabase.
+- [ ] Membership changes persist in the database.
 - [ ] Unauthorized modifications are denied.
 - [ ] Team lists support empty and error states.
 
@@ -637,7 +636,7 @@ Deploy the verified application safely.
 
 ### Tasks
 
-- Create or confirm the production Supabase project.
+- Create or confirm the production NeonDB project.
 - Review and apply production migrations.
 - Configure production environment variables.
 - Verify production RLS policies.
@@ -708,7 +707,7 @@ Use the following priority levels.
 ### P0 — Required for MVP
 
 - Project setup
-- Supabase integration
+- Database integration
 - Authentication and authorization
 - Profiles
 - Teams and memberships
@@ -754,7 +753,7 @@ Follow these rules throughout the roadmap:
 3. Build one phase or a small, coherent feature at a time.
 4. Do not regenerate the entire project when a targeted change is sufficient.
 5. Preserve existing working functionality.
-6. Use real Supabase operations for completed features rather than permanent mock data.
+6. Use real database operations for completed features rather than permanent mock data.
 7. Implement loading, empty, success, and error states.
 8. Enforce validation and authorization on the server.
 9. Maintain RLS and database constraints.

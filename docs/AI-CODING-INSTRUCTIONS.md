@@ -50,7 +50,7 @@ Use the following stack unless the existing repository or an explicitly approved
 | Styling | Tailwind CSS |
 | Components | shadcn/ui |
 | Icons | Lucide React |
-| Database | Supabase PostgreSQL |
+| Database | NeonDB |
 | Authentication | Supabase Auth |
 | File storage | Supabase Storage |
 | Database security | Row Level Security |

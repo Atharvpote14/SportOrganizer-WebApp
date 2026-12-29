@@ -15,7 +15,7 @@ The backend must provide secure, reliable operations for:
 - Announcements and notifications.
 - Organization and platform administration.
 
-The application uses Next.js App Router with Supabase Auth and PostgreSQL.
+The application uses Next.js App Router with an authentication service and NeonDB.
 
 ## 2. Backend Architecture
 
@@ -23,15 +23,15 @@ The application uses Next.js App Router with Supabase Auth and PostgreSQL.
 
 - **Frontend and application server:** Next.js App Router.
 - **Language:** TypeScript.
-- **Authentication:** Supabase Auth.
-- **Database:** Supabase PostgreSQL.
+- **Authentication:** Authentication service.
+- **Database:** NeonDB.
 - **Authorization:** PostgreSQL Row Level Security (RLS) and server-side permission checks.
 - **Validation:** Zod.
 - **Forms:** React Hook Form where appropriate.
 - **Hosting:** Vercel.
-- **File storage:** Supabase Storage, when required.
+- **File storage:** File storage, when required.
 
-Use the installed package versions and their compatible APIs. Do not assume an outdated Next.js or Supabase implementation.
+Use the installed package versions and their compatible APIs. Do not assume an outdated Next.js or database client implementation.
 
 ### 2.2 Request flow
 
@@ -41,55 +41,51 @@ Use the installed package versions and their compatible APIs. Do not assume an o
     C --> D[Validate Input]
     D --> E[Verify Authentication]
     E --> F[Authorize Operation]
-    F --> G[Supabase Client]
+    F --> G[Database Client]
     G --> H[PostgreSQL and RLS]
     H --> I[Database Result]
     I --> J[Return Safe Response]
     J --> K[Update UI and Revalidate Data]</CodeBlock>
 
-For public read-only data, Server Components may query Supabase directly through the server client when a separate API endpoint is unnecessary.
+For public read-only data, Server Components may query the database directly through the server client when a separate API endpoint is unnecessary.
 
 For mutations, use Server Actions or Route Handlers according to the use case.
 
 **Important:** Every mutation must validate input, verify the user where required, enforce permissions, and rely on database constraints and RLS as additional protection.
 
-## 3. Supabase Client Setup
+## 3. Database Client Setup
 
-Create separate Supabase client utilities for browser and server environments.
+Create separate database client utilities for browser and server environments.
 
 Recommended structure:
 
 ```text
 src/
 └── lib/
-    └── supabase/
+    └── database/
         ├── client.ts
-        ├── server.ts
-        └── admin.ts       # Only if privileged operations are necessary
+        └── server.ts     # Only if privileged operations are necessary
 ```
 
 ### 3.1 Browser client
 
-Use `createBrowserClient` from `@supabase/ssr` for client-side operations that genuinely require browser access.
+Use the appropriate client creation function for client-side operations that genuinely require browser access.
 
 The browser client may use:
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `DATABASE_URL`
 
-The publishable key is intended for client use. It does not grant permission to bypass database security policies.
+It does not grant permission to bypass database security policies.
 
 ### 3.2 Server client
 
-Use `createServerClient` from `@supabase/ssr` with the framework's cookie handling for Server Components, Server Actions, and Route Handlers.
+Use the appropriate server client creation function with the framework's cookie handling for Server Components, Server Actions, and Route Handlers.
 
 The server client should operate with the current user's authenticated context so database operations remain subject to the applicable RLS policies.
 
-Follow the official Supabase SSR guidance: https://supabase.com/docs/guides/auth/server-side/creating-a-client
-
 ### 3.3 Admin client
 
-An administrative client using a privileged Supabase secret may be introduced only when a specific trusted backend operation requires it.
+An administrative client using privileged credentials may be introduced only when a specific trusted backend operation requires it.
 
 Rules:
 
@@ -109,17 +105,16 @@ Use `.env.local` for local development and the deployment provider's secure envi
 Expected variables:
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+DATABASE_URL=
 ```
 
 Optional privileged configuration, only if required:
 
 ```dotenv
-SUPABASE_SECRET_KEY=
+DATABASE_PASSWORD=
 ```
 
-Use the appropriate secret-key variable supported by the actual Supabase project. Never commit real credentials.
+Use the appropriate secret-key variable. Never commit real credentials.
 
 See `16-ENVIRONMENT-VARIABLES.md` for the complete configuration requirements.
 
@@ -153,7 +148,7 @@ Use Route Handlers when an HTTP endpoint is useful or required, such as:
 
 Use appropriate HTTP methods and response codes.
 
-### Direct Supabase queries
+### Direct database queries
 
 Direct queries from Server Components are suitable for straightforward reads when an additional application endpoint would add unnecessary complexity.
 
@@ -184,7 +179,7 @@ src/
 │   ├── results/
 │   └── standings/
 └── lib/
-    ├── supabase/
+    ├── database/
     ├── auth/
     ├── validation/
     ├── errors/
@@ -213,7 +208,7 @@ Authentication identifies the current user. Authorization determines what the us
 For protected operations:
 
 1. Obtain the request's authenticated context.
-2. Verify the authentication state using the established Supabase SSR pattern.
+2. Verify the authentication state using the established session pattern.
 3. Retrieve the user's application profile or relevant membership.
 4. Check the permission for the requested resource and operation.
 5. Validate the input.
@@ -222,7 +217,7 @@ For protected operations:
 
 The precise ordering may vary for public validation or other cases, but authorization must always occur before protected changes.
 
-Use verified claims or the appropriate Supabase Auth method according to the operation. Do not rely on unverified session data or user-supplied role values.
+Use verified claims or the appropriate authentication method according to the operation. Do not rely on unverified session data or user-supplied role values.
 
 ### Resource-level permissions
 
@@ -322,7 +317,7 @@ Examples:
 - `RATE_LIMITED`
 - `INTERNAL_ERROR`
 
-These are application-level conventions, not automatic Supabase error codes.
+These are application-level conventions, not automatic database error codes.
 
 For Route Handlers, map errors to appropriate HTTP status codes. For Server Actions, return structured errors or use the established Next.js error-handling pattern.
 
@@ -355,11 +350,11 @@ Core tables include:
 - Enforce primary keys and foreign keys.
 - Use database constraints for invariants that must always hold.
 - Add indexes for frequently queried fields.
-- Apply RLS to tables exposed through the Supabase Data API.
+- Apply RLS to tables exposed through the database API.
 - Use transactions for operations requiring atomicity.
 - Avoid fetching unnecessary columns or entire tables.
 - Paginate large collections.
-- Use generated Supabase database types when practical.
+- Use generated database types when practical.
 - Keep database changes consistent with the documented schema.
 
 Never assume a query is secure merely because it runs on the server.

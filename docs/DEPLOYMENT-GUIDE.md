@@ -7,7 +7,7 @@ This document defines the deployment process for the TEVRA (formerly Sport Organ
 The goal is to deploy a secure, responsive, and reliable sports tournament management platform using:
 
 - **Frontend and application hosting:** Vercel
-- **Database:** Supabase PostgreSQL
+- **Database:** NeonDB
 - **Authentication:** Supabase Auth
 - **File storage:** Supabase Storage
 - **Source control:** GitHub
@@ -34,7 +34,7 @@ The production architecture should follow this structure:
                               Route Handlers
                                       |
                                       v
-                              Supabase PostgreSQL
+                              NeonDB
                                       |
                                       v
                                Supabase Storage
@@ -46,7 +46,7 @@ The production architecture should follow this structure:
 |---|---|
 | Vercel | Hosts the Next.js application |
 | Supabase Auth | User registration, login, and sessions |
-| Supabase PostgreSQL | Stores application data |
+| NeonDB | Stores application data |
 | Supabase Storage | Stores approved profile and tournament images |
 | GitHub | Source control and deployment integration |
 

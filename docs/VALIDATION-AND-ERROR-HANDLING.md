@@ -15,7 +15,7 @@ The system must ensure that:
 - The interface provides clear loading, success, and failure feedback.
 - Developers can diagnose issues without exposing sensitive information.
 
-These rules apply to forms, Server Actions, Route Handlers, Supabase queries, database functions, file uploads, authentication flows, and external integrations.
+These rules apply to forms, Server Actions, Route Handlers, database queries, database functions, file uploads, authentication flows, and external integrations.
 
 ## 2. Validation Principles
 
@@ -85,7 +85,7 @@ Use the following tools:
 - **React Hook Form:** Form state and submission management where useful.
 - **TypeScript:** Static type checking.
 - **PostgreSQL constraints:** Database integrity.
-- **Supabase-generated types:** Strongly typed database queries where practical.
+- **Database-generated types:** Strongly typed database queries where practical.
 
 Use compatible versions of these libraries based on the project's installed dependencies.
 
@@ -365,7 +365,7 @@ This format is appropriate for many form mutations. Server Components, thrown fr
 - `message`: A user-facing explanation.
 - `fieldErrors`: Optional field-specific validation messages.
 
-Do not return raw Supabase error objects directly to the browser.
+Do not return raw database error objects directly to the browser.
 
 ## 11. Standard Error Codes
 
@@ -386,7 +386,7 @@ Use consistent application-level error codes.
 | `NETWORK_ERROR` | A network failure occurred | Check your connection and try again. |
 | `INTERNAL_ERROR` | Unexpected failure | Something went wrong. Please try again. |
 
-These are recommended application codes, not a promise that Supabase or PostgreSQL will return the same codes.
+These are recommended application codes, not a promise that PostgreSQL will return the same codes.
 
 Keep internal database error details separate from user-facing messages.
 
@@ -415,12 +415,12 @@ Do not return HTTP `200` for a failed Route Handler request merely because the s
 
 ## 13. Database Error Handling
 
-Supabase operations may return an error alongside their data result. Check the error explicitly.
+Database operations may return an error alongside their data result. Check the error explicitly.
 
 Example:
 
 ```ts
-const { data, error } = await supabase
+const { data, error } = await db
   .from("teams")
   .select("id, name")
   .eq("id", teamId)
@@ -541,7 +541,7 @@ If the user lacks permission:
 
 If the session expires:
 
-- Handle the authentication state through the established Supabase SSR flow.
+- Handle the authentication state through the established session flow.
 - Refresh or re-establish the session as appropriate.
 - Redirect to sign-in when required.
 - Never bypass authentication to keep the interface working.

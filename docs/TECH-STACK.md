@@ -12,7 +12,7 @@
 
 ## 2. Technology Overview
 
-Sport Organizer will be developed as a modern, responsive web application using a TypeScript-based frontend and Supabase backend.
+Sport Organizer will be developed as a modern, responsive web application using a TypeScript-based frontend and NeonDB backend.
 
 ### 2.1 Core Stack
 
@@ -24,12 +24,12 @@ Sport Organizer will be developed as a modern, responsive web application using 
 | Styling | Tailwind CSS | Responsive styling and design consistency |
 | UI primitives | shadcn/ui | Accessible, reusable UI components |
 | Icons | Lucide React | Consistent interface icons |
-| Backend platform | Supabase | Authentication, PostgreSQL database, and storage |
+| Backend platform | NeonDB | PostgreSQL database |
 | Database | PostgreSQL | Structured relational data |
-| Database security | Supabase RLS | Row-level data access policies |
+| Database security | NeonDB RLS | Row-level data access policies |
 | Form management | React Hook Form | Form state and submission |
 | Schema validation | Zod | Runtime validation of user input |
-| Data fetching | Supabase JavaScript client | Database and authentication integration |
+| Data fetching | PostgreSQL client | Database integration |
 | Charts | Recharts | Tournament analytics and statistics |
 | Notifications | Sonner | Toast notifications |
 | Version control | Git and GitHub | Source control and collaboration |
@@ -176,19 +176,17 @@ Charts must be responsive, readable, and accessible. Do not create decorative ch
 
 ## 5. Backend and Database
 
-### 5.1 Supabase
+### 5.1 NeonDB
 
-Supabase will provide the primary backend infrastructure.
+NeonDB will provide the primary backend database infrastructure.
 
 Required services:
-- Supabase Authentication
-- Supabase PostgreSQL
+- NeonDB PostgreSQL database
 - Row Level Security
-- Supabase Storage where image or document uploads are required
 - Database migrations
 - Database-generated types
 
-Supabase should remain the single source of truth for persistent application data unless a future architectural decision explicitly introduces another system.
+NeonDB should remain the single source of truth for persistent application data unless a future architectural decision explicitly introduces another system.
 
 ### 5.2 PostgreSQL
 
@@ -216,14 +214,14 @@ Requirements:
 - Use transactions or database functions for critical multi-step operations.
 - Avoid storing the same authoritative information in multiple tables unnecessarily.
 
-### 5.3 Supabase Authentication
+### 5.3 Authentication
 
-Use Supabase Auth for account registration, login, session management, and supported recovery flows.
+Use an authentication provider for account registration, login, session management, and supported recovery flows.
 
 Requirements:
 - Do not implement a custom password-storage system.
 - Do not store passwords in application tables.
-- Use the supported Supabase client libraries.
+- Use the supported client libraries for the chosen authentication provider.
 - Handle expired sessions and authentication errors.
 - Protect private pages and backend operations.
 - Keep user profile data separate from authentication credentials.
@@ -249,11 +247,11 @@ Service-role or other privileged server credentials must never be exposed to the
 
 ## 6. Data Fetching and State Management
 
-### 6.1 Supabase Client
+### 6.1 Database Client
 
-Use the official Supabase JavaScript client for database and authentication operations.
+Use the PostgreSQL client for database operations.
 
-Create separate client utilities for browser and server execution according to the official Next.js and Supabase integration guidance.
+Create separate client utilities for browser and server execution according to the official Next.js integration guidance.
 
 Requirements:
 - Reuse configured clients appropriately.
@@ -286,7 +284,7 @@ For interactive client-side updates:
 - Prevent duplicate submissions.
 - Avoid treating stale client data as authoritative.
 
-Supabase Realtime may be added for live score updates or notifications when the required workflows are stable.
+Realtime features may be added for live score updates or notifications when the required workflows are stable.
 
 ---
 
@@ -371,13 +369,13 @@ sport-organizer-web/
 │   │   ├── standings/
 │   │   └── notifications/
 │   ├── lib/
-│   │   ├── supabase/
+│   │   ├── database/
 │   │   ├── validation/
 │   │   ├── permissions/
 │   │   └── utils/
 │   ├── types/
 │   └── config/
-├── supabase/
+├── database/
 │   ├── migrations/
 │   ├── seed.sql
 │   └── config.toml
@@ -438,8 +436,7 @@ Use environment variables for deployment-specific configuration.
 Expected variables:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+DATABASE_URL=
 ```
 
 Additional server-only variables may be introduced for explicitly required privileged integrations.
@@ -484,7 +481,7 @@ Database security policies and critical transactional operations must be tested,
 
 ## 12. Deployment
 
-Use Vercel for the Next.js frontend and Supabase for backend infrastructure.
+Use Vercel for the Next.js frontend and NeonDB for backend database infrastructure.
 
 Deployment requirements:
 - Configure environment variables separately for preview and production.
@@ -567,9 +564,7 @@ The following technologies are the intended baseline:
 - Tailwind CSS
 - shadcn/ui
 - Lucide React
-- Supabase Auth
-- Supabase PostgreSQL
-- Supabase Storage when needed
+- NeonDB
 - React Hook Form
 - Zod
 - Recharts
