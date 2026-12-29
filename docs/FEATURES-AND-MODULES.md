@@ -140,7 +140,7 @@ Platform administration must be restricted to trusted, explicitly authorized acc
 ### Database integration
 
 Use:
-- Supabase Auth for identity and authentication.
+-  Auth for identity and authentication.
 - `profiles` for application-specific user information.
 
 The application must not store plaintext passwords in the application database.
@@ -735,7 +735,7 @@ The following table summarizes the main relationships between features and datab
 
 | Feature | Primary tables |
 |---|---|
-| Authentication and profiles | Supabase Auth, `profiles` |
+| Authentication and profiles |  Auth, `profiles` |
 | Dashboard | Role-dependent queries across relevant tables |
 | Sports | `sports` |
 | Organizations | `organizations`, `organization_members` |
@@ -783,7 +783,7 @@ Implement the platform in the following order.
 ### Phase 1 — Foundation
 
 - Project setup and shared design system.
-- Supabase connection.
+-  connection.
 - Authentication.
 - Profile management.
 - Authorization foundations.
@@ -831,7 +831,7 @@ Every module must follow these rules:
 
 1. Use real backend data for production functionality.
 2. Validate input on the server.
-3. Enforce authorization on trusted server-side paths and through Supabase RLS where applicable.
+3. Enforce authorization on trusted server-side paths and through  RLS where applicable.
 4. Keep business logic separate from presentation where practical.
 5. Reuse the shared design system.
 6. Provide loading, empty, success, and error states.

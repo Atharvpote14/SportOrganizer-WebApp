@@ -11,7 +11,7 @@ Testing must verify that:
 - Features work according to the product requirements.
 - UI components behave correctly on different screen sizes.
 - Backend operations validate requests and enforce permissions.
-- Supabase database policies protect private data.
+- Database policies protect private data.
 - Tournament registrations and match results remain consistent.
 - Errors are handled safely.
 - Critical workflows work from beginning to end.
@@ -48,7 +48,7 @@ Use the following tools with compatible versions.
 | `@testing-library/jest-dom` | DOM assertions |
 | Playwright | End-to-end browser testing |
 | Zod | Runtime validation schemas to test |
-| Supabase local development tools | Isolated database and authentication testing, where configured |
+| Local development tools | Isolated database and authentication testing, where configured |
 | TypeScript | Static type checking |
 | ESLint | Code quality and common defect detection |
 | Next.js production build | Build and compilation verification |
@@ -102,7 +102,7 @@ Examples:
 
 - Server Actions with validation and database access.
 - Authentication and authorization helpers.
-- Supabase queries and RLS policies.
+- Database queries and RLS policies.
 - Registration capacity enforcement.
 - Match result persistence.
 - Standings recalculation.
@@ -263,7 +263,7 @@ Verify the authentication lifecycle.
 
 ### Password recovery
 
-- Recovery requests use the supported Supabase flow.
+- Recovery requests use the supported authentication flow.
 - Recovery links use permitted redirect URLs.
 - Invalid or expired recovery links are handled safely.
 - Password updates follow the configured authentication policy.
@@ -326,7 +326,7 @@ Test the actual database behavior for critical operations.
 - Deletion behavior follows the intended retention rules.
 - Audit records are protected from unauthorized modification.
 
-Use a dedicated Supabase local environment or another isolated test project where practical.
+Use a dedicated Local database environment or another isolated test project where practical.
 
 Do not run destructive tests against production.
 

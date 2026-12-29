@@ -50,7 +50,7 @@ Do not build all screens using mock data and postpone database integration until
 |---|---|---|
 | 0 | Planning and repository setup | Requirements and repository are ready |
 | 1 | Project foundation | Next.js application builds successfully |
-| 2 | Supabase and database | Schema, migrations, and RLS are verified |
+| 2 |  and database | Schema, migrations, and RLS are verified |
 | 3 | Design system and application shell | Shared UI and navigation work |
 | 4 | Authentication and authorization | Secure account flows work |
 | 5 | Profiles and organizations | User and organization management works |

@@ -7,7 +7,7 @@
 - **Platform:** Responsive Web Application
 - **Primary Users:** Students, College Sports Coordinators, Tournament Organizers, Team Captains, and Players
 - **Primary Purpose:** Simplify the planning, management, participation, and tracking of sports tournaments.
-- **Backend:** Supabase
+- **Backend:** 
 - **Project Status:** Planning and Documentation
 
 ## 2. Project Vision

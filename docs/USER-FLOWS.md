@@ -123,7 +123,7 @@ Steps:
 1. The visitor opens the sign-up page.
 2. The visitor enters the required information.
 3. The application validates the input.
-4. Supabase Auth processes the sign-up request.
+4.  Auth processes the sign-up request.
 5. If email verification is required, the user is informed that verification is pending.
 6. The user verifies their email through the configured authentication flow.
 7. The application establishes the appropriate authenticated session.
@@ -149,7 +149,7 @@ Steps:
 1. The user opens the login page.
 2. The user enters their credentials.
 3. The application validates the form.
-4. Supabase Auth verifies the credentials.
+4.  Auth verifies the credentials.
 5. The application establishes the authenticated session.
 6. The application retrieves the relevant profile and permissions.
 7. The user is redirected to the intended destination or dashboard.
@@ -162,7 +162,7 @@ Steps:
 
 1. The user selects **Forgot Password**.
 2. The user submits their email address.
-3. The application requests the supported Supabase password-recovery flow.
+3. The application requests the supported  password-recovery flow.
 4. The user follows the recovery link.
 5. The user sets a new password through the supported flow.
 6. The application confirms completion.
@@ -176,7 +176,7 @@ Steps:
 
 1. The user opens the account menu.
 2. The user selects **Sign Out**.
-3. The application signs out through Supabase Auth.
+3. The application signs out through  Auth.
 4. Protected session-dependent UI is cleared or refreshed.
 5. The user is redirected to a public page.
 

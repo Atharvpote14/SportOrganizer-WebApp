@@ -84,7 +84,7 @@ Rules:
 - Avoid `any` unless there is a documented reason.
 - Type function arguments and return values.
 - Validate external data at runtime.
-- Use generated Supabase database types when practical.
+- Use generated  database types when practical.
 - Keep database types separate from UI-specific types when their responsibilities differ.
 
 Example:
@@ -539,7 +539,7 @@ Follow this order to reduce integration problems:
 1. Initialize Next.js and TypeScript.
 2. Configure Tailwind CSS and shadcn/ui.
 3. Establish the color and design tokens.
-4. Configure Supabase clients and environment variables.
+4. Configure  clients and environment variables.
 5. Design and migrate the database schema.
 6. Implement authentication and access control.
 7. Build the shared layout and navigation.

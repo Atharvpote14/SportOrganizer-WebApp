@@ -527,7 +527,7 @@ For critical workflows, prefer a narrowly scoped database function called throug
 
 Any security-definer function must use a carefully controlled search path, explicit permission checks, and minimal privileges.
 
-Do not assume multiple Supabase client queries automatically share one transaction.
+Do not assume multiple  client queries automatically share one transaction.
 
 ## 13. Concurrency and Idempotency
 
@@ -662,7 +662,7 @@ Inspect the caching behavior of the installed Next.js version. Do not assume eve
 
 ## 17. File Uploads
 
-If the application supports team logos, avatars, or tournament artwork, use Supabase Storage.
+If the application supports team logos, avatars, or tournament artwork, use  Storage.
 
 Requirements:
 
@@ -768,7 +768,7 @@ Test:
 
 Test:
 
-- Supabase queries.
+- Database queries.
 - RLS enforcement.
 - Registration capacity constraints.
 - Duplicate registration prevention.
@@ -798,7 +798,7 @@ Use a dedicated test environment. Never run destructive integration tests agains
 
 Implement backend functionality in this order:
 
-1. Supabase client utilities and environment configuration.
+1.  client utilities and environment configuration.
 2. Authentication and profile access.
 3. Shared validation and error handling.
 4. RLS policies and permission checks.
@@ -815,7 +815,7 @@ Complete and test each workflow before moving to the next.
 
 ## 23. Backend Acceptance Checklist
 
-- [ ] Browser and server Supabase clients are configured correctly.
+- [ ] Browser and server  clients are configured correctly.
 - [ ] No privileged secret is exposed to client code.
 - [ ] Authentication is verified for protected operations.
 - [ ] Resource-level authorization is enforced.

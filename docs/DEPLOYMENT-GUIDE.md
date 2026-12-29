@@ -8,8 +8,8 @@ The goal is to deploy a secure, responsive, and reliable sports tournament manag
 
 - **Frontend and application hosting:** Vercel
 - **Database:** NeonDB
-- **Authentication:** Supabase Auth
-- **File storage:** Supabase Storage
+- **Authentication:**  Auth
+- **File storage:**  Storage
 - **Source control:** GitHub
 - **Framework:** Next.js App Router with TypeScript
 
@@ -30,14 +30,14 @@ The production architecture should follow this structure:
                    Next.js Application
                     /              \
                    v                v
-            Supabase Auth     Server Actions /
+             Auth     Server Actions /
                               Route Handlers
                                       |
                                       v
                               NeonDB
                                       |
                                       v
-                               Supabase Storage
+                                Storage
 ```
 
 ### Responsibilities
@@ -45,12 +45,12 @@ The production architecture should follow this structure:
 | Service | Responsibility |
 |---|---|
 | Vercel | Hosts the Next.js application |
-| Supabase Auth | User registration, login, and sessions |
+|  Auth | User registration, login, and sessions |
 | NeonDB | Stores application data |
-| Supabase Storage | Stores approved profile and tournament images |
+|  Storage | Stores approved profile and tournament images |
 | GitHub | Source control and deployment integration |
 
-Never place database passwords or privileged Supabase keys in client-side code.
+Never place database passwords or privileged  keys in client-side code.
 
 ---
 
@@ -64,7 +64,7 @@ Before deployment, ensure that:
 - [ ] ESLint checks pass.
 - [ ] Unit and integration tests pass.
 - [ ] Production build succeeds.
-- [ ] Supabase database schema and migrations are ready.
+- [ ]  database schema and migrations are ready.
 - [ ] Row Level Security (RLS) is enabled on applicable tables.
 - [ ] Authentication redirects use the correct production URLs.
 - [ ] No secrets are committed to GitHub.
@@ -90,7 +90,7 @@ sport-organizer/
 │   ├── features/
 │   ├── lib/
 │   └── types/
-├── supabase/
+├── database/
 │   ├── migrations/
 │   └── seed.sql
 ├── .env.example
@@ -150,11 +150,11 @@ Use the package manager and lockfile already established by the project. Do not 
 
 ---
 
-## 5. Configure Supabase for Production
+## 5. Configure  for Production
 
 ### 5.1 Create or select the production project
 
-1. Open the Supabase Dashboard.
+1. Open the  Dashboard.
 2. Create a dedicated production project or select the approved production project.
 3. Choose the appropriate region.
 4. Set a strong database password and store it securely.
@@ -165,13 +165,13 @@ Do not use a development database containing test accounts as the production dat
 
 ### 5.2 Configure environment variables
 
-Obtain the project URL and publishable key from the Supabase project's API settings.
+Obtain the project URL and publishable key from the  project's API settings.
 
 The Next.js application should use:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
+DATABASE_URL=YOUR_PUBLISHABLE_KEY
 ```
 
 Replace the example values with the real production values.
@@ -179,7 +179,7 @@ Replace the example values with the real production values.
 If a trusted server-side administrative task genuinely requires a privileged key, configure it separately:
 
 ```env
-SUPABASE_SECRET_KEY=YOUR_SERVER_ONLY_SECRET_KEY
+DATABASE_PASSWORD=YOUR_SERVER_ONLY_SECRET_KEY
 ```
 
 **Security rules:**
@@ -195,12 +195,12 @@ SUPABASE_SECRET_KEY=YOUR_SERVER_ONLY_SECRET_KEY
 
 Keep all production database changes in version-controlled migration files.
 
-If the project uses the Supabase CLI and its migrations are configured, apply reviewed migrations using the project's established workflow. For example:
+If the project uses the  CLI and its migrations are configured, apply reviewed migrations using the project's established workflow. For example:
 
 ```bash
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
-supabase db push
+# Apply migrations using your database migration tool
+# e.g. neonctl or psql
+# Apply pending migrations
 ```
 
 Review the planned database changes and confirm that the linked project is the intended production project before applying them.
@@ -211,7 +211,7 @@ Do not run destructive database commands against production without a verified b
 
 Before launch, confirm:
 
-- [ ] RLS is enabled on tables exposed through the Supabase API.
+- [ ] RLS is enabled on tables exposed through the  API.
 - [ ] Guests can only access intended public information.
 - [ ] Players can modify only their own permitted profile fields.
 - [ ] Team captains can manage only authorized teams.
@@ -224,9 +224,9 @@ Before launch, confirm:
 
 Test the policies using different authenticated accounts, not only an administrator account.
 
-### 5.5 Configure Supabase Auth
+### 5.5 Configure  Auth
 
-In the Supabase Dashboard, review the authentication URL configuration.
+In the  Dashboard, review the authentication URL configuration.
 
 Set the production site URL to the deployed application's canonical URL, for example:
 
@@ -283,11 +283,11 @@ Add the required variables:
 
 | Variable | Environments |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Production, Preview, Development as needed |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Production, Preview, Development as needed |
-| `SUPABASE_SECRET_KEY` | Server-side only, if genuinely required |
+| `DATABASE_URL` | Production, Preview, Development as needed |
+| `DATABASE_URL` | Production, Preview, Development as needed |
+| `DATABASE_PASSWORD` | Server-side only, if genuinely required |
 
-Use the correct values for each environment. Preview deployments should preferably use a separate staging Supabase project.
+Use the correct values for each environment. Preview deployments should preferably use a separate staging  project.
 
 Do not put secret keys in client-side environment variables.
 
@@ -343,7 +343,7 @@ Do not copy generic DNS values from an unrelated guide. Use the exact values Ver
 
 Once the canonical domain is active:
 
-- Update the Supabase Site URL.
+- Update the  Site URL.
 - Add the required authentication redirect URLs.
 - Update OAuth provider settings, if applicable.
 - Verify password reset and email verification links.
@@ -366,9 +366,9 @@ Maintain clear separation between environments.
 
 | Environment | Purpose | Database |
 |---|---|---|
-| Local | Development and debugging | Local or development Supabase |
-| Preview | Testing proposed changes | Staging Supabase |
-| Production | Real users and live tournaments | Production Supabase |
+| Local | Development and debugging | Local or development  |
+| Preview | Testing proposed changes | Staging  |
+| Production | Real users and live tournaments | Production  |
 
 ### Rules
 
@@ -380,7 +380,7 @@ Maintain clear separation between environments.
 6. Test authentication and RLS in staging before production changes.
 7. Restrict access to production configuration.
 
-For a student or small-team project, staging may initially use a separate Supabase project with a reduced dataset. Production data should remain isolated.
+For a student or small-team project, staging may initially use a separate  project with a reduced dataset. Production data should remain isolated.
 
 ---
 
@@ -542,7 +542,7 @@ Check:
 - Invalid build scripts
 - Differences between local and production Node.js versions
 
-### Supabase connection fails
+###  connection fails
 
 Check:
 
@@ -550,8 +550,8 @@ Check:
 - Correct publishable key
 - Vercel environment-variable scope
 - Whether a new deployment was created after changing variables
-- Supabase project availability
-- Server and browser Supabase client configuration
+-  project availability
+- Server and browser  client configuration
 
 Never resolve a connection issue by exposing a privileged key to the browser.
 
@@ -559,7 +559,7 @@ Never resolve a connection issue by exposing a privileged key to the browser.
 
 Check:
 
-- Supabase Site URL
+-  Site URL
 - Allowed redirect URLs
 - OAuth callback URLs, if used
 - Cookie and SSR session configuration

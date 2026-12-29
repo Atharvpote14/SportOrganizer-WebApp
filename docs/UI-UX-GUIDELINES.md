@@ -605,7 +605,7 @@ Performance optimizations must preserve correct authorization, data freshness, a
 
 The interface must never be treated as the security boundary.
 
-- Hide unavailable actions for usability, but enforce permissions on the server and in Supabase Row Level Security policies.
+- Hide unavailable actions for usability, but enforce permissions on the server and in  Row Level Security policies.
 - Do not expose privileged controls to unauthorized users.
 - Do not trust role names, IDs, scores, prices, registration states, or permissions supplied by the client.
 - Display private information only when the user is authorized to access it.

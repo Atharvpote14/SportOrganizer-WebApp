@@ -7,7 +7,7 @@
 - **Version:** 1.0
 - **Status:** Initial Specification
 - **Platform:** Responsive Web Application
-- **Backend:** Supabase
+- **Backend:** 
 - **Related Document:** `01-PROJECT-OVERVIEW.md`
 
 ---
@@ -473,7 +473,7 @@ Audit records must not be editable by ordinary users.
 
 ### NFR-02: Security
 
-- Use Supabase Authentication or another explicitly approved authentication provider.
+- Use  Authentication or another explicitly approved authentication provider.
 - Enforce database Row Level Security (RLS).
 - Apply least-privilege permissions.
 - Validate important inputs on the server or database.

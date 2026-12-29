@@ -51,8 +51,8 @@ Use the following stack unless the existing repository or an explicitly approved
 | Components | shadcn/ui |
 | Icons | Lucide React |
 | Database | NeonDB |
-| Authentication | Supabase Auth |
-| File storage | Supabase Storage |
+| Authentication |  Auth |
+| File storage |  Storage |
 | Database security | Row Level Security |
 | Forms | React Hook Form |
 | Validation | Zod |
@@ -116,7 +116,7 @@ At the start of every task:
 2. Read `package.json` and relevant configuration files.
 3. Check the installed framework and dependency versions.
 4. Inspect the files related to the requested feature.
-5. Identify existing reusable components, hooks, schemas, types, and Supabase clients.
+5. Identify existing reusable components, hooks, schemas, types, and  clients.
 6. Check the current implementation and existing tests.
 7. Identify the feature's database and authorization dependencies.
 8. Determine which files actually need changes.
@@ -224,7 +224,7 @@ Implement the application according to `18-IMPLEMENTATION-ROADMAP.md`.
 
 ### Phase 2 — Database and security
 
-- Configure Supabase.
+- Configure .
 - Implement version-controlled migrations.
 - Create database tables and relationships.
 - Configure RLS policies.
@@ -328,7 +328,7 @@ Do not skip foundational security work to make visual progress faster.
 
 ### 8.3 Backend
 
-- Centralize Supabase client initialization.
+- Centralize  client initialization.
 - Use the correct client for the browser or server.
 - Use server-side validation for mutations.
 - Check permissions for every sensitive operation.
@@ -501,7 +501,7 @@ Test:
 
 Test:
 
-- Supabase operations
+-  operations
 - Authorization
 - RLS behavior
 - Database constraints
@@ -534,8 +534,8 @@ Use `.env.local` for local development and `.env.example` for documentation.
 Required variables:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR_NEON_PROJECT_REGION.neon.tech/DBNAME?sslmode=require
+DATABASE_URL=YOUR_PUBLISHABLE_KEY
 ```
 
 Configure only the optional server-only variables that the implemented features require.
@@ -543,14 +543,14 @@ Configure only the optional server-only variables that the implemented features 
 ### Security rules
 
 - Never commit real environment files.
-- Never expose privileged Supabase keys to the browser.
+- Never expose privileged  keys to the browser.
 - Never use `NEXT_PUBLIC_` for secrets.
 - Never invent production credentials.
 - Never print secrets in logs.
 - Keep preview and production credentials separate.
 - Update `.env.example` when required variables change.
 
-If credentials are missing, clearly identify which values the user must obtain from Supabase or another configured provider.
+If credentials are missing, clearly identify which values the user must obtain from  or another configured provider.
 
 ---
 
@@ -661,7 +661,7 @@ At the end of each implementation task, provide:
 - Pass/fail status and relevant failures.
 
 **5. Manual setup**
-- Any configuration required in Supabase, Vercel, or another provider.
+- Any configuration required in , Vercel, or another provider.
 
 **6. Remaining work**
 - Known bugs, limitations, or blocked requirements.

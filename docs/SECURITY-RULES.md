@@ -32,24 +32,24 @@ Follow these principles throughout development:
 
 ## 3. Authentication Security
 
-Use Supabase Auth for identity management.
+Use  Auth for identity management.
 
 ### Mandatory rules
 
-- Use the established Supabase SSR authentication pattern.
+- Use the established  SSR authentication pattern.
 - Verify the authenticated user on every protected server operation.
 - Use the appropriate verified claims or authenticated user lookup for the operation.
 - Never trust a user ID supplied by the browser as proof of identity.
 - Never trust a role, organization ID, team ID, or ownership claim merely because it appears in a request.
 - Require email verification where configured by the product's authentication policy.
-- Implement password recovery through Supabase Auth's supported flow.
+- Implement password recovery through  Auth's supported flow.
 - Do not build a custom password storage system.
 - Do not log passwords, access tokens, refresh tokens, or authentication secrets.
 - Clear or invalidate application session state appropriately when a user signs out.
 
 ### Session handling
 
-- Follow Supabase SSR cookie-handling guidance.
+- Follow  SSR cookie-handling guidance.
 - Do not place session tokens in URLs.
 - Do not store privileged credentials in browser storage.
 - Use HTTPS in production.
@@ -93,9 +93,9 @@ Before a protected operation:
 
 Never authorize an operation using only a frontend role, URL parameter, hidden form field, or request body value.
 
-## 5. Supabase Row Level Security (RLS)
+## 5.  Row Level Security (RLS)
 
-Enable and configure RLS for every application table exposed through the Supabase Data API.
+Enable and configure RLS for every application table exposed through the  Data API.
 
 ### Mandatory requirements
 
@@ -140,21 +140,21 @@ Use environment variables for configuration.
 The following variables may be exposed to the browser when needed:
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+DATABASE_URL=
+DATABASE_URL=
 ```
 
-The Supabase publishable key is intended for public application use. Security must still be enforced through authentication, RLS, and database permissions.
+The  publishable key is intended for public application use. Security must still be enforced through authentication, RLS, and database permissions.
 
 ### Private configuration
 
 Privileged keys and third-party secrets must remain server-side.
 
 ```dotenv
-SUPABASE_SECRET_KEY=
+DATABASE_PASSWORD=
 ```
 
-Include this variable only if a privileged backend operation genuinely requires it and the selected Supabase project supports that key type.
+Include this variable only if a privileged backend operation genuinely requires it and the selected  project supports that key type.
 
 ### Mandatory rules
 
@@ -167,7 +167,7 @@ Include this variable only if a privileged backend operation genuinely requires 
 - Use `.env.example` with placeholder values only.
 - Restrict access to production credentials.
 
-**Critical:** A Supabase secret or service-role credential can bypass RLS. Never use it as a normal replacement for the authenticated server client.
+**Critical:** A  secret or service-role credential can bypass RLS. Never use it as a normal replacement for the authenticated server client.
 
 ## 7. Database Security
 
@@ -202,7 +202,7 @@ Allow changes only through authorized operations with explicit validation.
 
 ### SQL injection
 
-- Use parameterized database queries and Supabase's supported query builders.
+- Use parameterized database queries and 's supported query builders.
 - Never concatenate untrusted input into raw SQL.
 - Allowlist dynamic sort columns and other SQL identifiers.
 - Validate values passed into database functions.
@@ -298,7 +298,7 @@ Validation must be appropriate to the field. Do not remove legitimate names or p
 
 ## 11. File Upload Security
 
-If avatars, team logos, or tournament artwork are supported, use Supabase Storage with appropriate policies.
+If avatars, team logos, or tournament artwork are supported, use  Storage with appropriate policies.
 
 ### Mandatory rules
 
@@ -316,7 +316,7 @@ Public artwork may use a public bucket when intended, but public visibility must
 
 ## 12. Cross-Site Request Forgery (CSRF) and Cross-Origin Security
 
-Use Next.js and Supabase's supported request-handling mechanisms correctly.
+Use Next.js and 's supported request-handling mechanisms correctly.
 
 - Preserve framework protections for Server Actions.
 - Do not bypass origin checks casually.
@@ -349,7 +349,7 @@ Examples:
 - Avoid exposing detailed account-existence information through authentication-related errors.
 - Monitor repeated failures and suspicious activity.
 
-Supabase Auth provides some authentication protections, but application-specific endpoints may require additional controls.
+ Auth provides some authentication protections, but application-specific endpoints may require additional controls.
 
 ## 14. Privacy and Data Protection
 
@@ -489,7 +489,7 @@ Test RLS using realistic database roles and authenticated contexts. Do not rely 
 
 Before deployment, verify the following:
 
-- [ ] Supabase Auth is configured correctly.
+- [ ]  Auth is configured correctly.
 - [ ] Protected server operations verify authentication.
 - [ ] Resource-level authorization is enforced.
 - [ ] RLS is enabled and tested on exposed tables.
@@ -513,7 +513,7 @@ Before deployment, verify the following:
 Any AI coding agent working on Sport Organizer must follow these rules:
 
 1. Never disable RLS to make a feature work.
-2. Never use a privileged Supabase key in client-side code.
+2. Never use a privileged  key in client-side code.
 3. Never assume frontend route protection is sufficient.
 4. Never accept client-submitted roles or ownership as authoritative.
 5. Never bypass validation to fix a failing request.

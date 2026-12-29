@@ -20,7 +20,7 @@ Use the versions and dependencies already established in `package.json`. Do not 
 - React Hook Form and Zod where forms need schema validation
 - `date-fns`, `recharts`, `sonner`, and `tsx` where already used by the project
 
-Neon is the project database. Do not document or add Supabase as the database, authentication provider, storage provider, or authorization mechanism for new code.
+Neon is the project database. Do not document or add  as the database, authentication provider, storage provider, or authorization mechanism for new code.
 
 ## 3. General principles
 
